@@ -12,6 +12,12 @@ Rails.application.routes.draw do
 
   # Application routes
   get "dashboard", to: "dashboard#index"
+  resources :income_sources
+  
+  # Expense management
+  get "expenses", to: "category_expenses#index"
+  patch "expenses", to: "category_expenses#update"
+  resources :expense_categories, except: [:show]
   
   # Defines the root path route ("/")
   root "home#index"

@@ -19,8 +19,8 @@
         </div>
         <div class="ml-4 flex-1">
           <h3 class="text-lg font-semibold text-gray-900">Disposable Income</h3>
-          <p class="text-2xl font-bold text-green-600">$0</p>
-          <p class="text-sm text-gray-500">Not calculated yet</p>
+          <p class="text-2xl font-bold text-green-600">$<%= number_with_precision(current_user.disposable_income, precision: 2) %></p>
+          <p class="text-sm text-gray-500"><%= Date.current.strftime("%B %Y") %></p>
         </div>
       </div>
     </div>
@@ -62,16 +62,64 @@
     </div>
   </div>
 
+  <!-- Income & Expense Summary -->
+  <div class="grid md:grid-cols-2 gap-6 mb-8">
+    <!-- Income Summary -->
+    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+      <h3 class="text-lg font-semibold text-gray-900 mb-4">Monthly Income</h3>
+      <% if current_user.income_sources.any? %>
+        <div class="space-y-2 mb-4">
+          <% current_user.income_sources.limit(3).each do |source| %>
+            <div class="flex justify-between text-sm">
+              <span class="text-gray-600"><%= source.name %></span>
+              <span class="font-mono text-green-600">$<%= number_with_precision(source.monthly_amount, precision: 2) %></span>
+            </div>
+          <% end %>
+          <% if current_user.income_sources.count > 3 %>
+            <div class="text-sm text-gray-500">+ <%= current_user.income_sources.count - 3 %> more sources</div>
+          <% end %>
+        </div>
+        <div class="border-t pt-2">
+          <div class="flex justify-between font-semibold">
+            <span>Total Income:</span>
+            <span class="text-green-600">$<%= number_with_precision(current_user.total_monthly_income, precision: 2) %></span>
+          </div>
+        </div>
+      <% else %>
+        <p class="text-gray-500 text-sm">No income sources added yet</p>
+      <% end %>
+    </div>
+
+    <!-- Expense Summary -->
+    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+      <h3 class="text-lg font-semibold text-gray-900 mb-4">Monthly Expenses</h3>
+      <% if current_user.total_monthly_expenses > 0 %>
+        <div class="space-y-2 mb-4">
+          <div class="flex justify-between text-sm">
+            <span class="text-gray-600">Current Month Expenses</span>
+            <span class="font-mono text-red-600">$<%= number_with_precision(current_user.total_monthly_expenses, precision: 2) %></span>
+          </div>
+        </div>
+        <div class="border-t pt-2">
+          <div class="flex justify-between font-semibold">
+            <span>Total Expenses:</span>
+            <span class="text-red-600">$<%= number_with_precision(current_user.total_monthly_expenses, precision: 2) %></span>
+          </div>
+        </div>
+      <% else %>
+        <p class="text-gray-500 text-sm">No expenses added yet</p>
+      <% end %>
+    </div>
+  </div>
+
   <!-- Quick Actions -->
   <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
     <h2 class="text-xl font-semibold text-gray-900 mb-4">Quick Actions</h2>
     <div class="grid md:grid-cols-3 gap-4">
-      <button class="bg-green-600 hover:bg-green-700 text-white px-4 py-3 rounded-md font-medium transition-colors">
-        Calculate Disposable Income
-      </button>
-      <button class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-3 rounded-md font-medium transition-colors">
-        Analyze Human Capital
-      </button>
+      <%= link_to "Manage Income Sources", income_sources_path, 
+                  class: "bg-green-600 hover:bg-green-700 text-white px-4 py-3 rounded-md font-medium transition-colors text-center" %>
+      <%= link_to "Manage Monthly Expenses", expenses_path, 
+                  class: "bg-blue-600 hover:bg-blue-700 text-white px-4 py-3 rounded-md font-medium transition-colors text-center" %>
       <button class="bg-orange-600 hover:bg-orange-700 text-white px-4 py-3 rounded-md font-medium transition-colors">
         Optimize Asset Allocation
       </button>
