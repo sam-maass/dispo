@@ -37,8 +37,19 @@
         </div>
         <div class="ml-4 flex-1">
           <h3 class="text-lg font-semibold text-gray-900">Human Capital</h3>
-          <p class="text-2xl font-bold text-blue-600"><%= format_currency(0) %></p>
-          <p class="text-sm text-gray-500">Not calculated yet</p>
+          <% if current_user.profile_complete_for_human_capital? %>
+            <p class="text-2xl font-bold text-blue-600"><%= format_currency(current_user.human_capital) %></p>
+            <% if current_user.years_to_retirement > 0 %>
+              <p class="text-sm text-gray-500"><%= current_user.years_to_retirement %> years to retirement</p>
+            <% else %>
+              <p class="text-sm text-gray-500">Ready to retire!</p>
+            <% end %>
+          <% else %>
+            <p class="text-2xl font-bold text-gray-400"><%= format_currency(0) %></p>
+            <p class="text-sm text-gray-500">
+              <%= link_to "Complete profile", settings_path, class: "text-blue-600 hover:text-blue-500" %> to calculate
+            </p>
+          <% end %>
         </div>
       </div>
     </div>
