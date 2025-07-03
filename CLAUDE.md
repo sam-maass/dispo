@@ -6,16 +6,23 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 Dispo is a private finance application that calculates disposable income, human capital, and optimal asset allocation. Built with Rails and Tailwind CSS.
 
 ## Technology Stack
-- **Backend**: Ruby on Rails
+- **Backend**: Ruby on Rails 8.0.2
 - **Frontend**: Tailwind CSS
-- **Database**: PostgreSQL (typical for Rails apps)
-- **Charts/Visualization**: Chart.js (recommended for Rails integration)
+- **Database**: PostgreSQL (containerized via Docker Compose)
+- **Charts/Visualization**: Chart.js (via importmap)
+- **Version Management**: mise
 
 ## Common Commands
 
 ### Development
 ```bash
-# Start the Rails server
+# Start PostgreSQL container
+docker-compose up -d
+
+# Start the Rails server with Tailwind CSS
+bin/dev
+
+# Start Rails server only
 rails server
 # or
 rails s
@@ -58,6 +65,9 @@ npm install
 
 ### Database
 ```bash
+# Create database (after starting PostgreSQL container)
+rails db:create
+
 # Setup database
 rails db:setup
 
@@ -66,6 +76,9 @@ rails db:reset
 
 # Seed database
 rails db:seed
+
+# Stop PostgreSQL container
+docker-compose down
 ```
 
 ## Project Structure (Standard Rails)
@@ -73,11 +86,13 @@ rails db:seed
 - `app/controllers/` - Controllers for income, assets, allocation logic
 - `app/views/` - ERB templates with Tailwind styling
 - `app/helpers/` - View helpers for financial calculations
-- `app/javascript/` - Chart.js configurations and interactive components
+- `app/javascript/` - Chart.js configurations and Stimulus controllers
 - `db/migrate/` - Database migrations
 - `config/routes.rb` - Application routes
+- `config/database.yml` - Database configuration (PostgreSQL on port 5433)
+- `docker-compose.yml` - PostgreSQL container configuration
 - `Gemfile` - Ruby dependencies
-- `package.json` - JavaScript dependencies
+- `config/importmap.rb` - JavaScript dependencies via importmap
 
 ## Charting and Visualization
 **Recommended: Chart.js**
@@ -93,8 +108,8 @@ rails db:seed
 
 **Setup Chart.js with Rails:**
 ```bash
-# Add to package.json
-yarn add chart.js
+# Add Chart.js via importmap (already configured)
+bin/importmap pin chart.js
 
 # In your Stimulus controller
 import Chart from 'chart.js/auto'
@@ -112,3 +127,14 @@ import Chart from 'chart.js/auto'
 - Use Chart.js for financial visualizations (asset allocation pie charts, income trend lines)
 - Ensure sensitive financial data is properly secured
 - Consider using Rails credentials for API keys (financial data providers)
+- PostgreSQL runs in Docker container on port 5433
+- Use `bin/dev` for development (includes Tailwind CSS compilation)
+
+## Environment Setup
+- Ruby version managed with mise
+- PostgreSQL containerized with Docker Compose
+- Chart.js added via Rails importmap (no npm/yarn needed)
+- Tailwind CSS configured and ready
+
+## Commit Guidelines
+- Use conventional commit message rules
