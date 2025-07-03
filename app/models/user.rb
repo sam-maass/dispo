@@ -9,6 +9,27 @@ class User < ApplicationRecord
   has_many :expense_categories, dependent: :destroy
   has_many :category_expenses, dependent: :destroy
   
+  # Currency configuration
+  SUPPORTED_CURRENCIES = {
+    'USD' => { symbol: '$', name: 'US Dollar' },
+    'EUR' => { symbol: '€', name: 'Euro' },
+    'GBP' => { symbol: '£', name: 'British Pound' },
+    'CAD' => { symbol: 'C$', name: 'Canadian Dollar' },
+    'AUD' => { symbol: 'A$', name: 'Australian Dollar' },
+    'JPY' => { symbol: '¥', name: 'Japanese Yen' }
+  }.freeze
+  
+  validates :preferred_currency, inclusion: { in: SUPPORTED_CURRENCIES.keys }
+  
+  # Currency methods
+  def currency_symbol
+    SUPPORTED_CURRENCIES[preferred_currency][:symbol]
+  end
+  
+  def currency_name
+    SUPPORTED_CURRENCIES[preferred_currency][:name]
+  end
+  
   # Disposable income calculation
   def total_monthly_income
     income_sources.sum(:monthly_amount)

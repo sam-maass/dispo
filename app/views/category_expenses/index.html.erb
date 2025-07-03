@@ -29,19 +29,19 @@
     <div class="grid md:grid-cols-3 gap-6 mb-8">
       <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
         <h3 class="text-lg font-semibold text-gray-900">Committed Expenses</h3>
-        <p class="text-2xl font-bold text-red-600" id="committed-total">$<%= number_with_precision(total_committed, precision: 2) %></p>
+        <p class="text-2xl font-bold text-red-600" id="committed-total"><%= format_currency(total_committed) %></p>
         <p class="text-sm text-gray-500">Fixed monthly obligations</p>
       </div>
       
       <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
         <h3 class="text-lg font-semibold text-gray-900">Budgeted Expenses</h3>
-        <p class="text-2xl font-bold text-orange-600" id="budgeted-total">$<%= number_with_precision(total_budgeted, precision: 2) %></p>
+        <p class="text-2xl font-bold text-orange-600" id="budgeted-total"><%= format_currency(total_budgeted) %></p>
         <p class="text-sm text-gray-500">Planned monthly spending</p>
       </div>
       
       <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
         <h3 class="text-lg font-semibold text-gray-900">Total Expenses</h3>
-        <p class="text-2xl font-bold text-gray-900" id="total-expenses">$<%= number_with_precision(total_expenses, precision: 2) %></p>
+        <p class="text-2xl font-bold text-gray-900" id="total-expenses"><%= format_currency(total_expenses) %></p>
         <p class="text-sm text-gray-500">Combined monthly expenses</p>
       </div>
     </div>
@@ -58,9 +58,9 @@
           <thead class="bg-gray-50">
             <tr>
               <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Category</th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Committed ($)</th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Budgeted ($)</th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total ($)</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Committed (#{currency_symbol})</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Budgeted (#{currency_symbol})</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total (#{currency_symbol})</th>
             </tr>
           </thead>
           <tbody class="bg-white divide-y divide-gray-200">
@@ -93,7 +93,7 @@
                                        placeholder: "0.00" %>
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap">
-                  <div class="text-sm font-mono text-gray-900 row-total">$<%= number_with_precision(committed + budgeted, precision: 2) %></div>
+                  <div class="text-sm font-mono text-gray-900 row-total"><%= format_currency(committed + budgeted) %></div>
                 </td>
               </tr>
             <% end %>
@@ -125,6 +125,7 @@ document.addEventListener('DOMContentLoaded', function() {
   const committedTotal = document.getElementById('committed-total');
   const budgetedTotal = document.getElementById('budgeted-total');
   const totalExpenses = document.getElementById('total-expenses');
+  const currencySymbol = '<%= j currency_symbol %>';
   
   function updateTotals() {
     let committedSum = 0;
@@ -139,15 +140,15 @@ document.addEventListener('DOMContentLoaded', function() {
       const budgeted = parseFloat(budgetedInput.value) || 0;
       const total = committed + budgeted;
       
-      rowTotal.textContent = '$' + total.toFixed(2);
+      rowTotal.textContent = currencySymbol + total.toFixed(2);
       
       committedSum += committed;
       budgetedSum += budgeted;
     });
     
-    committedTotal.textContent = '$' + committedSum.toFixed(2);
-    budgetedTotal.textContent = '$' + budgetedSum.toFixed(2);
-    totalExpenses.textContent = '$' + (committedSum + budgetedSum).toFixed(2);
+    committedTotal.textContent = currencySymbol + committedSum.toFixed(2);
+    budgetedTotal.textContent = currencySymbol + budgetedSum.toFixed(2);
+    totalExpenses.textContent = currencySymbol + (committedSum + budgetedSum).toFixed(2);
   }
   
   expenseInputs.forEach(input => {
