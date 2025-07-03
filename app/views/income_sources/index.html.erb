@@ -29,7 +29,7 @@
                   <div class="text-sm font-medium text-gray-900"><%= income_source.name %></div>
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap">
-                  <div class="text-sm font-mono text-green-600">$<%= number_with_precision(income_source.monthly_amount, precision: 2) %></div>
+                  <div class="text-sm font-mono text-green-600"><%= format_currency(income_source.monthly_amount) %></div>
                 </td>
                 <td class="px-6 py-4">
                   <div class="text-sm text-gray-600"><%= truncate(income_source.description, length: 50) %></div>
@@ -37,8 +37,11 @@
                 <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2">
                   <%= link_to "Edit", edit_income_source_path(income_source), 
                               class: "text-blue-600 hover:text-blue-900" %>
-                  <%= link_to "Delete", income_source_path(income_source), method: :delete, 
-                              data: { confirm: "Are you sure?" },
+                  <%= link_to "Delete", income_source_path(income_source), 
+                              data: { 
+                                turbo_method: :delete,
+                                turbo_confirm: "Are you sure?" 
+                              },
                               class: "text-red-600 hover:text-red-900" %>
                 </td>
               </tr>
@@ -51,7 +54,7 @@
       <div class="px-6 py-4 bg-gray-50 border-t border-gray-200">
         <div class="flex justify-between items-center">
           <span class="text-sm text-gray-600">Total Monthly Income:</span>
-          <span class="text-lg font-bold text-green-600">$<%= number_with_precision(current_user.total_monthly_income, precision: 2) %></span>
+          <span class="text-lg font-bold text-green-600"><%= format_currency(current_user.total_monthly_income) %></span>
         </div>
       </div>
     <% else %>
