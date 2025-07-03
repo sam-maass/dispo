@@ -93,17 +93,29 @@
     <!-- Expense Summary -->
     <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
       <h3 class="text-lg font-semibold text-gray-900 mb-4">Monthly Expenses</h3>
-      <% if current_user.total_monthly_expenses > 0 %>
+      <% 
+        current_month = Date.current.month
+        current_year = Date.current.year
+        committed_expenses = current_user.category_expenses.for_month(current_month, current_year).sum(:committed_amount)
+        budgeted_expenses = current_user.category_expenses.for_month(current_month, current_year).sum(:budgeted_amount)
+        total_expenses = committed_expenses + budgeted_expenses
+      %>
+      
+      <% if total_expenses > 0 %>
         <div class="space-y-2 mb-4">
           <div class="flex justify-between text-sm">
-            <span class="text-gray-600">Current Month Expenses</span>
-            <span class="font-mono text-red-600">$<%= number_with_precision(current_user.total_monthly_expenses, precision: 2) %></span>
+            <span class="text-gray-600">Committed Expenses</span>
+            <span class="font-mono text-red-600">$<%= number_with_precision(committed_expenses, precision: 2) %></span>
+          </div>
+          <div class="flex justify-between text-sm">
+            <span class="text-gray-600">Budgeted Expenses</span>
+            <span class="font-mono text-orange-600">$<%= number_with_precision(budgeted_expenses, precision: 2) %></span>
           </div>
         </div>
         <div class="border-t pt-2">
           <div class="flex justify-between font-semibold">
             <span>Total Expenses:</span>
-            <span class="text-red-600">$<%= number_with_precision(current_user.total_monthly_expenses, precision: 2) %></span>
+            <span class="text-gray-900">$<%= number_with_precision(total_expenses, precision: 2) %></span>
           </div>
         </div>
       <% else %>
