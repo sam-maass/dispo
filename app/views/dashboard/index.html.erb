@@ -19,7 +19,7 @@
         </div>
         <div class="ml-4 flex-1">
           <h3 class="text-lg font-semibold text-gray-900">Disposable Income</h3>
-          <p class="text-2xl font-bold text-green-600">$<%= number_with_precision(current_user.disposable_income, precision: 2) %></p>
+          <p class="text-2xl font-bold text-green-600"><%= format_currency(current_user.disposable_income) %></p>
           <p class="text-sm text-gray-500"><%= Date.current.strftime("%B %Y") %></p>
         </div>
       </div>
@@ -37,7 +37,7 @@
         </div>
         <div class="ml-4 flex-1">
           <h3 class="text-lg font-semibold text-gray-900">Human Capital</h3>
-          <p class="text-2xl font-bold text-blue-600">$0</p>
+          <p class="text-2xl font-bold text-blue-600"><%= format_currency(0) %></p>
           <p class="text-sm text-gray-500">Not calculated yet</p>
         </div>
       </div>
@@ -72,7 +72,7 @@
           <% current_user.income_sources.limit(3).each do |source| %>
             <div class="flex justify-between text-sm">
               <span class="text-gray-600"><%= source.name %></span>
-              <span class="font-mono text-green-600">$<%= number_with_precision(source.monthly_amount, precision: 2) %></span>
+              <span class="font-mono text-green-600"><%= format_currency(source.monthly_amount) %></span>
             </div>
           <% end %>
           <% if current_user.income_sources.count > 3 %>
@@ -82,7 +82,7 @@
         <div class="border-t pt-2">
           <div class="flex justify-between font-semibold">
             <span>Total Income:</span>
-            <span class="text-green-600">$<%= number_with_precision(current_user.total_monthly_income, precision: 2) %></span>
+            <span class="text-green-600"><%= format_currency(current_user.total_monthly_income) %></span>
           </div>
         </div>
       <% else %>
@@ -105,17 +105,17 @@
         <div class="space-y-2 mb-4">
           <div class="flex justify-between text-sm">
             <span class="text-gray-600">Committed Expenses</span>
-            <span class="font-mono text-red-600">$<%= number_with_precision(committed_expenses, precision: 2) %></span>
+            <span class="font-mono text-red-600"><%= format_currency(committed_expenses) %></span>
           </div>
           <div class="flex justify-between text-sm">
             <span class="text-gray-600">Budgeted Expenses</span>
-            <span class="font-mono text-orange-600">$<%= number_with_precision(budgeted_expenses, precision: 2) %></span>
+            <span class="font-mono text-orange-600"><%= format_currency(budgeted_expenses) %></span>
           </div>
         </div>
         <div class="border-t pt-2">
           <div class="flex justify-between font-semibold">
             <span>Total Expenses:</span>
-            <span class="text-gray-900">$<%= number_with_precision(total_expenses, precision: 2) %></span>
+            <span class="text-gray-900"><%= format_currency(total_expenses) %></span>
           </div>
         </div>
       <% else %>

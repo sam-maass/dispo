@@ -1,12 +1,9 @@
 class IncomeSourcesController < ApplicationController
   before_action :authenticate_user!
-  before_action :set_income_source, only: [:show, :edit, :update, :destroy]
+  before_action :set_income_source, only: [:edit, :update, :destroy]
 
   def index
     @income_sources = current_user.income_sources.order(:name)
-  end
-
-  def show
   end
 
   def new
