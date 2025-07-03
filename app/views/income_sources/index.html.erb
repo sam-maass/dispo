@@ -1,0 +1,78 @@
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+  <!-- Header -->
+  <div class="flex justify-between items-center mb-8">
+    <div>
+      <h1 class="text-3xl font-bold text-gray-900">Income Sources</h1>
+      <p class="mt-2 text-gray-600">Manage your monthly income streams</p>
+    </div>
+    <%= link_to "Add Income Source", new_income_source_path, 
+                class: "bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md font-medium transition-colors" %>
+  </div>
+
+  <!-- Income Sources List -->
+  <div class="bg-white rounded-lg shadow-sm border border-gray-200">
+    <% if @income_sources.any? %>
+      <div class="overflow-hidden">
+        <table class="min-w-full divide-y divide-gray-200">
+          <thead class="bg-gray-50">
+            <tr>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Monthly Amount</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Description</th>
+              <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="bg-white divide-y divide-gray-200">
+            <% @income_sources.each do |income_source| %>
+              <tr>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <div class="text-sm font-medium text-gray-900"><%= income_source.name %></div>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <div class="text-sm font-mono text-green-600">$<%= number_with_precision(income_source.monthly_amount, precision: 2) %></div>
+                </td>
+                <td class="px-6 py-4">
+                  <div class="text-sm text-gray-600"><%= truncate(income_source.description, length: 50) %></div>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2">
+                  <%= link_to "Edit", edit_income_source_path(income_source), 
+                              class: "text-blue-600 hover:text-blue-900" %>
+                  <%= link_to "Delete", income_source_path(income_source), method: :delete, 
+                              data: { confirm: "Are you sure?" },
+                              class: "text-red-600 hover:text-red-900" %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+      
+      <!-- Summary -->
+      <div class="px-6 py-4 bg-gray-50 border-t border-gray-200">
+        <div class="flex justify-between items-center">
+          <span class="text-sm text-gray-600">Total Monthly Income:</span>
+          <span class="text-lg font-bold text-green-600">$<%= number_with_precision(current_user.total_monthly_income, precision: 2) %></span>
+        </div>
+      </div>
+    <% else %>
+      <!-- Empty State -->
+      <div class="text-center py-12">
+        <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1" />
+        </svg>
+        <h3 class="mt-2 text-sm font-medium text-gray-900">No income sources</h3>
+        <p class="mt-1 text-sm text-gray-500">Get started by adding your first income source.</p>
+        <div class="mt-6">
+          <%= link_to "Add Income Source", new_income_source_path, 
+                      class: "bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md font-medium transition-colors" %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+
+  <!-- Back to Dashboard -->
+  <div class="mt-6">
+    <%= link_to "← Back to Dashboard", dashboard_path, 
+                class: "text-gray-600 hover:text-gray-900 font-medium" %>
+  </div>
+</div>

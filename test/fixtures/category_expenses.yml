@@ -1,0 +1,17 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  expense_category: one
+  user: one
+  committed_amount: 9.99
+  budgeted_amount: 9.99
+  month: 1
+  year: 1
+
+two:
+  expense_category: two
+  user: two
+  committed_amount: 9.99
+  budgeted_amount: 9.99
+  month: 1
+  year: 1

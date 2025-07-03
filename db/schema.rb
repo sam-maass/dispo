@@ -10,9 +10,42 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_07_03_193940) do
+ActiveRecord::Schema[8.0].define(version: 2025_07_03_195858) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "category_expenses", force: :cascade do |t|
+    t.bigint "expense_category_id", null: false
+    t.bigint "user_id", null: false
+    t.decimal "committed_amount", precision: 10, scale: 2, default: "0.0"
+    t.decimal "budgeted_amount", precision: 10, scale: 2, default: "0.0"
+    t.integer "month"
+    t.integer "year"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["expense_category_id"], name: "index_category_expenses_on_expense_category_id"
+    t.index ["user_id", "expense_category_id", "month", "year"], name: "index_category_expenses_unique", unique: true
+    t.index ["user_id"], name: "index_category_expenses_on_user_id"
+  end
+
+  create_table "expense_categories", force: :cascade do |t|
+    t.string "name"
+    t.boolean "is_predefined"
+    t.bigint "user_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_expense_categories_on_user_id"
+  end
+
+  create_table "income_sources", force: :cascade do |t|
+    t.string "name"
+    t.decimal "monthly_amount", precision: 10, scale: 2
+    t.text "description"
+    t.bigint "user_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_income_sources_on_user_id"
+  end
 
   create_table "users", force: :cascade do |t|
     t.string "email", default: "", null: false
@@ -25,4 +58,9 @@ ActiveRecord::Schema[8.0].define(version: 2025_07_03_193940) do
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end
+
+  add_foreign_key "category_expenses", "expense_categories"
+  add_foreign_key "category_expenses", "users"
+  add_foreign_key "expense_categories", "users"
+  add_foreign_key "income_sources", "users"
 end
