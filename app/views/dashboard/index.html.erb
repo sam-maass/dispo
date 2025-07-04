@@ -1,220 +1,155 @@
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-  <!-- Dashboard Header -->
-  <div class="mb-8">
-    <h1 class="text-3xl font-bold text-gray-900">Financial Dashboard</h1>
-    <p class="mt-2 text-gray-600">Welcome back, <%= current_user.email %>! Here's your financial overview.</p>
+
+  <!-- Financial Overview Header -->
+  <div class="text-center mb-16">
+    <h1 class="text-4xl font-bold text-gray-900 mb-3">Financial Overview</h1>
+    <p class="text-lg text-gray-600">Your key metrics and actionable insights</p>
   </div>
 
-  <!-- Dashboard Grid -->
-  <div class="grid md:grid-cols-4 gap-6 mb-8">
-    <!-- Net Worth Card -->
-    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-      <div class="flex items-center">
-        <div class="flex-shrink-0">
-          <div class="w-12 h-12 bg-indigo-100 rounded-lg flex items-center justify-center">
-            <svg class="w-6 h-6 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
-            </svg>
-          </div>
+  <!-- Tier 1: Hero Metrics -->
+  <div class="mb-16">
+    <div class="grid md:grid-cols-2 gap-8">
+      <!-- Lifetime Net Worth Hero Card -->
+      <div class="bg-gradient-to-br from-indigo-600 to-purple-700 rounded-2xl shadow-xl p-8 text-white">
+        <div>
+          <h3 class="text-xl font-semibold opacity-90 mb-2">Lifetime Net Worth</h3>
+          <p class="text-5xl font-bold mb-3"><%= format_currency(current_user.lifetime_net_worth) %></p>
+          <p class="text-base opacity-80">Current assets + future earning potential</p>
         </div>
-        <div class="ml-4 flex-1">
-          <h3 class="text-lg font-semibold text-gray-900">Net Worth</h3>
-          <p class="text-2xl font-bold text-indigo-600"><%= format_currency(current_user.net_worth) %></p>
-          <p class="text-sm text-gray-500">Assets - Liabilities</p>
+      </div>
+
+      <!-- Savings Performance Hero Card -->
+      <div class="bg-gradient-to-br from-emerald-500 to-green-600 rounded-2xl shadow-xl p-8 text-white">
+        <div>
+          <h3 class="text-xl font-semibold opacity-90 mb-2">Savings Performance</h3>
+          <p class="text-5xl font-bold mb-2"><%= current_user.formatted_savings_rate %></p>
+          <p class="text-base opacity-80 mb-4">of monthly income</p>
+          <div class="pt-4 border-t border-white border-opacity-20">
+            <p class="text-sm opacity-80">Monthly Amount</p>
+            <p class="text-2xl font-bold"><%= format_currency(current_user.disposable_income) %></p>
+          </div>
         </div>
       </div>
     </div>
+  </div>
 
-    <!-- Total Assets Card -->
-    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-      <div class="flex items-center">
-        <div class="flex-shrink-0">
-          <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
-            <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
-            </svg>
-          </div>
+  <!-- Tier 2: Net Worth Breakdown -->
+  <div class="bg-gradient-to-br from-slate-50 to-blue-50 rounded-2xl p-8 mb-12">
+    <div class="flex items-center mb-6">
+      <div class="w-10 h-10 bg-blue-100 rounded-xl flex items-center justify-center mr-4">
+        <svg class="w-5 h-5 text-blue-600" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+        </svg>
+      </div>
+      <div>
+        <h2 class="text-2xl font-bold text-gray-900">Net Worth Breakdown</h2>
+        <p class="text-sm text-gray-600">Your assets, liabilities, and portfolio allocation</p>
+      </div>
+    </div>
+    <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <!-- Current Net Worth -->
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-5 hover:shadow-md transition-shadow">
+          <h4 class="text-sm font-medium text-gray-600 mb-1">Current Net Worth</h4>
+          <p class="text-2xl font-bold text-blue-600"><%= format_currency(current_user.net_worth) %></p>
+          <p class="text-xs text-gray-500 mt-1 mb-3">Assets - Liabilities</p>
+          <%= link_to "View Portfolio", assets_path,
+              class: "inline-block text-xs font-medium text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 px-3 py-1 rounded-full transition-colors" %>
         </div>
-        <div class="ml-4 flex-1">
-          <h3 class="text-lg font-semibold text-gray-900">Total Assets</h3>
+
+        <!-- Total Assets -->
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-5 hover:shadow-md transition-shadow">
+          <h4 class="text-sm font-medium text-gray-600 mb-1">Total Assets</h4>
           <p class="text-2xl font-bold text-green-600"><%= format_currency(current_user.total_assets) %></p>
-          <p class="text-sm text-gray-500">
-            <%= link_to "View Assets", assets_path, class: "text-blue-600 hover:text-blue-500" %>
-          </p>
+          <p class="text-xs text-gray-500 mt-1 mb-3"><%= current_user.assets.count %> asset<%= 's' if current_user.assets.count != 1 %></p>
+          <%= link_to "Manage Assets", assets_path,
+              class: "inline-block text-xs font-medium text-green-600 hover:text-green-800 bg-green-50 hover:bg-green-100 px-3 py-1 rounded-full transition-colors" %>
         </div>
-      </div>
-    </div>
 
-    <!-- Total Liabilities Card -->
-    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-      <div class="flex items-center">
-        <div class="flex-shrink-0">
-          <div class="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center">
-            <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6"></path>
-            </svg>
-          </div>
-        </div>
-        <div class="ml-4 flex-1">
-          <h3 class="text-lg font-semibold text-gray-900">Total Liabilities</h3>
+        <!-- Total Liabilities -->
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-5 hover:shadow-md transition-shadow">
+          <h4 class="text-sm font-medium text-gray-600 mb-1">Total Liabilities</h4>
           <p class="text-2xl font-bold text-red-600"><%= format_currency(current_user.total_liabilities) %></p>
-          <p class="text-sm text-gray-500">
-            <%= link_to "View Liabilities", liabilities_path, class: "text-blue-600 hover:text-blue-500" %>
-          </p>
+          <p class="text-xs text-gray-500 mt-1 mb-3"><%= current_user.liabilities.count %> liabilit<%= current_user.liabilities.count == 1 ? 'y' : 'ies' %></p>
+          <%= link_to "Manage Liabilities", liabilities_path,
+              class: "inline-block text-xs font-medium text-red-600 hover:text-red-800 bg-red-50 hover:bg-red-100 px-3 py-1 rounded-full transition-colors" %>
         </div>
-      </div>
-    </div>
 
-    <!-- Disposable Income Card -->
-    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-      <div class="flex items-center">
-        <div class="flex-shrink-0">
-          <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
-            <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
-            </svg>
-          </div>
-        </div>
-        <div class="ml-4 flex-1">
-          <h3 class="text-lg font-semibold text-gray-900">Disposable Income</h3>
-          <p class="text-2xl font-bold text-blue-600"><%= format_currency(current_user.disposable_income) %></p>
-          <p class="text-sm text-gray-500"><%= Date.current.strftime("%B %Y") %></p>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Secondary Dashboard Grid -->
-  <div class="grid md:grid-cols-2 gap-6 mb-8">
-    <!-- Human Capital Card -->
-    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-      <div class="flex items-center">
-        <div class="flex-shrink-0">
-          <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
-            <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 8v8m-4-5v5m-4-2v2m-2 4h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-            </svg>
-          </div>
-        </div>
-        <div class="ml-4 flex-1">
-          <h3 class="text-lg font-semibold text-gray-900">Human Capital</h3>
-          <% if current_user.profile_complete_for_human_capital? %>
-            <p class="text-2xl font-bold text-purple-600"><%= format_currency(current_user.human_capital) %></p>
-            <% if current_user.years_to_retirement > 0 %>
-              <p class="text-sm text-gray-500"><%= current_user.years_to_retirement %> years to retirement</p>
+        <!-- Asset Allocation -->
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-5 hover:shadow-md transition-shadow">
+          <h4 class="text-sm font-medium text-gray-600 mb-1">Asset Allocation</h4>
+          <% if current_user.total_assets > 0 %>
+            <% top_allocation = current_user.asset_allocation.first %>
+            <% if top_allocation %>
+              <p class="text-lg font-bold text-indigo-600"><%= top_allocation[1][:percentage] %>%</p>
+              <p class="text-xs text-gray-500 mt-1 mb-3"><%= top_allocation[0] %> (top holding)</p>
             <% else %>
-              <p class="text-sm text-gray-500">Ready to retire!</p>
+              <p class="text-lg font-bold text-gray-400">--</p>
+              <p class="text-xs text-gray-500 mt-1 mb-3">No allocation data</p>
             <% end %>
           <% else %>
-            <p class="text-2xl font-bold text-gray-400"><%= format_currency(0) %></p>
-            <p class="text-sm text-gray-500">
-              <%= link_to "Complete profile", settings_path, class: "text-blue-600 hover:text-blue-500" %> to calculate
-            </p>
+            <p class="text-lg font-bold text-gray-400">--</p>
+            <p class="text-xs text-gray-500 mt-1 mb-3">No assets yet</p>
           <% end %>
+          <%= link_to "Optimize", asset_categories_path,
+              class: "inline-block text-xs font-medium text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-3 py-1 rounded-full transition-colors" %>
         </div>
       </div>
     </div>
 
-    <!-- Asset Allocation Card -->
-    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-      <div class="flex items-center">
-        <div class="flex-shrink-0">
-          <div class="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center">
-            <svg class="w-6 h-6 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
-            </svg>
-          </div>
+  <!-- Tier 3: Cash Flow Analysis -->
+  <div class="bg-gradient-to-br from-emerald-50 to-green-50 rounded-2xl p-8 mb-12">
+    <div class="flex items-center mb-6">
+      <div class="w-10 h-10 bg-green-100 rounded-xl flex items-center justify-center mr-4">
+        <svg class="w-5 h-5 text-green-600" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+        </svg>
+      </div>
+      <div>
+        <h2 class="text-2xl font-bold text-gray-900">Cash Flow Analysis</h2>
+        <p class="text-sm text-gray-600">Your income, expenses, and financial forecast</p>
+      </div>
+    </div>
+    <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <!-- Monthly Income -->
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-5 hover:shadow-md transition-shadow">
+          <h4 class="text-sm font-medium text-gray-600 mb-1">Monthly Income</h4>
+          <p class="text-2xl font-bold text-green-600"><%= format_currency(current_user.total_monthly_income) %></p>
+          <p class="text-xs text-gray-500 mt-1 mb-3"><%= current_user.income_sources.count %> source<%= 's' if current_user.income_sources.count != 1 %></p>
+          <%= link_to "Manage Income", income_sources_path,
+              class: "inline-block text-xs font-medium text-green-600 hover:text-green-800 bg-green-50 hover:bg-green-100 px-3 py-1 rounded-full transition-colors" %>
         </div>
-        <div class="ml-4 flex-1">
-          <h3 class="text-lg font-semibold text-gray-900">Portfolio</h3>
-          <% if current_user.total_assets > 0 %>
-            <p class="text-2xl font-bold text-orange-600"><%= current_user.asset_allocation.values.sum { |a| a[:percentage] }.round(1) %>%</p>
-            <p class="text-sm text-gray-500">
-              <%= pluralize(current_user.asset_allocation.keys.count, 'category') %>
-            </p>
+
+        <!-- Monthly Expenses -->
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-5 hover:shadow-md transition-shadow">
+          <h4 class="text-sm font-medium text-gray-600 mb-1">Monthly Expenses</h4>
+          <% total_expenses = current_user.total_monthly_expenses %>
+          <p class="text-2xl font-bold text-red-600"><%= format_currency(total_expenses) %></p>
+          <p class="text-xs text-gray-500 mt-1 mb-3"><%= Date.current.strftime("%B %Y") %></p>
+          <%= link_to "Manage Expenses", expenses_path,
+              class: "inline-block text-xs font-medium text-red-600 hover:text-red-800 bg-red-50 hover:bg-red-100 px-3 py-1 rounded-full transition-colors" %>
+        </div>
+
+        <!-- Human Capital -->
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-5 hover:shadow-md transition-shadow">
+          <h4 class="text-sm font-medium text-gray-600 mb-1">Human Capital</h4>
+          <p class="text-2xl font-bold text-indigo-600"><%= format_currency(current_user.human_capital) %></p>
+          <% if current_user.profile_complete_for_human_capital? %>
+            <p class="text-xs text-gray-500 mt-1 mb-3"><%= current_user.years_to_retirement %> years to retirement</p>
           <% else %>
-            <p class="text-2xl font-bold text-gray-400">0%</p>
-            <p class="text-sm text-gray-500">No assets added</p>
+            <p class="text-xs text-gray-500 mt-1 mb-3">Complete profile to calculate</p>
           <% end %>
+          <%= link_to "Update Forecast", settings_path,
+              class: "inline-block text-xs font-medium text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-3 py-1 rounded-full transition-colors" %>
+        </div>
+
+        <!-- Financial Runway -->
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-5 hover:shadow-md transition-shadow">
+          <h4 class="text-sm font-medium text-gray-600 mb-1">Financial Runway</h4>
+          <p class="text-2xl font-bold text-purple-600"><%= current_user.formatted_financial_runway %></p>
+          <p class="text-xs text-gray-500 mt-1">Expenses covered by assets</p>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Income & Expense Summary -->
-  <div class="grid md:grid-cols-2 gap-6 mb-8">
-    <!-- Income Summary -->
-    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-      <h3 class="text-lg font-semibold text-gray-900 mb-4">Monthly Income</h3>
-      <% if current_user.income_sources.any? %>
-        <div class="space-y-2 mb-4">
-          <% current_user.income_sources.limit(3).each do |source| %>
-            <div class="flex justify-between text-sm">
-              <span class="text-gray-600"><%= source.name %></span>
-              <span class="font-mono text-green-600"><%= format_currency(source.monthly_amount) %></span>
-            </div>
-          <% end %>
-          <% if current_user.income_sources.count > 3 %>
-            <div class="text-sm text-gray-500">+ <%= current_user.income_sources.count - 3 %> more sources</div>
-          <% end %>
-        </div>
-        <div class="border-t pt-2">
-          <div class="flex justify-between font-semibold">
-            <span>Total Income:</span>
-            <span class="text-green-600"><%= format_currency(current_user.total_monthly_income) %></span>
-          </div>
-        </div>
-      <% else %>
-        <p class="text-gray-500 text-sm">No income sources added yet</p>
-      <% end %>
-    </div>
-
-    <!-- Expense Summary -->
-    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-      <h3 class="text-lg font-semibold text-gray-900 mb-4">Monthly Expenses</h3>
-      <% 
-        current_month = Date.current.month
-        current_year = Date.current.year
-        committed_expenses = current_user.category_expenses.for_month(current_month, current_year).sum(:committed_amount)
-        budgeted_expenses = current_user.category_expenses.for_month(current_month, current_year).sum(:budgeted_amount)
-        total_expenses = committed_expenses + budgeted_expenses
-      %>
-      
-      <% if total_expenses > 0 %>
-        <div class="space-y-2 mb-4">
-          <div class="flex justify-between text-sm">
-            <span class="text-gray-600">Committed Expenses</span>
-            <span class="font-mono text-red-600"><%= format_currency(committed_expenses) %></span>
-          </div>
-          <div class="flex justify-between text-sm">
-            <span class="text-gray-600">Budgeted Expenses</span>
-            <span class="font-mono text-orange-600"><%= format_currency(budgeted_expenses) %></span>
-          </div>
-        </div>
-        <div class="border-t pt-2">
-          <div class="flex justify-between font-semibold">
-            <span>Total Expenses:</span>
-            <span class="text-gray-900"><%= format_currency(total_expenses) %></span>
-          </div>
-        </div>
-      <% else %>
-        <p class="text-gray-500 text-sm">No expenses added yet</p>
-      <% end %>
-    </div>
-  </div>
-
-  <!-- Quick Actions -->
-  <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-    <h2 class="text-xl font-semibold text-gray-900 mb-4">Quick Actions</h2>
-    <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
-      <%= link_to "Manage Income Sources", income_sources_path, 
-                  class: "bg-green-600 hover:bg-green-700 text-white px-4 py-3 rounded-md font-medium transition-colors text-center" %>
-      <%= link_to "Manage Monthly Expenses", expenses_path, 
-                  class: "bg-blue-600 hover:bg-blue-700 text-white px-4 py-3 rounded-md font-medium transition-colors text-center" %>
-      <%= link_to "Manage Portfolio", assets_path, 
-                  class: "bg-purple-600 hover:bg-purple-700 text-white px-4 py-3 rounded-md font-medium transition-colors text-center" %>
-      <%= link_to "Manage Liabilities", liabilities_path, 
-                  class: "bg-red-600 hover:bg-red-700 text-white px-4 py-3 rounded-md font-medium transition-colors text-center" %>
-    </div>
-  </div>
 </div>
