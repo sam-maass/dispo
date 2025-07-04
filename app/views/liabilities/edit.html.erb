@@ -1,0 +1,14 @@
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+  <div class="mb-8">
+    <h1 class="text-3xl font-bold text-gray-900">Edit Liability</h1>
+    <p class="mt-2 text-gray-600">Update details for <%= @liability.name %></p>
+  </div>
+
+  <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+    <%= render 'form', liability: @liability, liability_categories: @liability_categories %>
+  </div>
+
+  <div class="mt-8">
+    <%= link_to "← Back to Liabilities", liabilities_path, class: "text-blue-600 hover:text-blue-900 font-medium" %>
+  </div>
+</div>

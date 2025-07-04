@@ -19,6 +19,14 @@ Rails.application.routes.draw do
   patch "expenses", to: "category_expenses#update"
   resources :expense_categories, except: [:show]
   
+  # Asset management
+  resources :assets, except: [:show], path: 'portfolio'
+  resources :asset_categories, except: [:show], path: 'portfolio/categories'
+  
+  # Liability management
+  resources :liabilities, except: [:show]
+  resources :liability_categories, except: [:show]
+  
   # User settings
   get "settings", to: "settings#index"
   patch "settings", to: "settings#update"

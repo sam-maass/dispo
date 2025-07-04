@@ -10,9 +10,35 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_07_03_210524) do
+ActiveRecord::Schema[8.0].define(version: 2025_07_04_214549) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "asset_categories", force: :cascade do |t|
+    t.string "name"
+    t.text "description"
+    t.boolean "predefined"
+    t.bigint "user_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.decimal "expected_return", precision: 8, scale: 6
+    t.decimal "volatility", precision: 8, scale: 6
+    t.index ["user_id"], name: "index_asset_categories_on_user_id"
+  end
+
+  create_table "assets", force: :cascade do |t|
+    t.string "name"
+    t.decimal "current_value", precision: 15, scale: 2
+    t.decimal "expected_return", precision: 8, scale: 6
+    t.decimal "volatility", precision: 8, scale: 6
+    t.text "description"
+    t.bigint "asset_category_id", null: false
+    t.bigint "user_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["asset_category_id"], name: "index_assets_on_asset_category_id"
+    t.index ["user_id"], name: "index_assets_on_user_id"
+  end
 
   create_table "category_expenses", force: :cascade do |t|
     t.bigint "expense_category_id", null: false
@@ -47,6 +73,29 @@ ActiveRecord::Schema[8.0].define(version: 2025_07_03_210524) do
     t.index ["user_id"], name: "index_income_sources_on_user_id"
   end
 
+  create_table "liabilities", force: :cascade do |t|
+    t.string "name"
+    t.decimal "current_balance", precision: 15, scale: 2
+    t.decimal "interest_rate", precision: 8, scale: 6
+    t.text "description"
+    t.bigint "liability_category_id", null: false
+    t.bigint "user_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["liability_category_id"], name: "index_liabilities_on_liability_category_id"
+    t.index ["user_id"], name: "index_liabilities_on_user_id"
+  end
+
+  create_table "liability_categories", force: :cascade do |t|
+    t.string "name"
+    t.text "description"
+    t.boolean "predefined"
+    t.bigint "user_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_liability_categories_on_user_id"
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "email", default: "", null: false
     t.string "encrypted_password", default: "", null: false
@@ -62,8 +111,14 @@ ActiveRecord::Schema[8.0].define(version: 2025_07_03_210524) do
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end
 
+  add_foreign_key "asset_categories", "users"
+  add_foreign_key "assets", "asset_categories"
+  add_foreign_key "assets", "users"
   add_foreign_key "category_expenses", "expense_categories"
   add_foreign_key "category_expenses", "users"
   add_foreign_key "expense_categories", "users"
   add_foreign_key "income_sources", "users"
+  add_foreign_key "liabilities", "liability_categories"
+  add_foreign_key "liabilities", "users"
+  add_foreign_key "liability_categories", "users"
 end
