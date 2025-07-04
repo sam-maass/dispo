@@ -115,6 +115,33 @@ class User < ApplicationRecord
     "#{currency_symbol}#{net_worth.to_f.round(2)}"
   end
   
+  # New KPI calculations
+  def lifetime_net_worth
+    net_worth + human_capital
+  end
+  
+  def savings_rate
+    return 0 if total_monthly_income.zero?
+    (disposable_income / total_monthly_income * 100).round(1)
+  end
+  
+  def financial_runway
+    return 0 if total_monthly_expenses.zero?
+    (total_assets / total_monthly_expenses).round(1)
+  end
+  
+  def formatted_lifetime_net_worth
+    "#{currency_symbol}#{lifetime_net_worth.to_f.round(2)}"
+  end
+  
+  def formatted_savings_rate
+    "#{savings_rate}%"
+  end
+  
+  def formatted_financial_runway
+    "#{financial_runway} months"
+  end
+  
   private
   
   def should_validate_profile?
