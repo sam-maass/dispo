@@ -38,7 +38,9 @@
           <!-- Authenticated user -->
           <div class="flex items-center space-x-4">
             <%= link_to "Settings", settings_path, class: "text-gray-600 hover:text-gray-900 font-medium" %>
-            <%= link_to "Sign Out", destroy_user_session_path, method: :delete, class: "bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-md font-medium transition-colors" %>
+            <%= link_to "Sign Out", destroy_user_session_path, 
+                data: { "turbo-method": "delete" }, 
+                class: "bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-md font-medium transition-colors" %>
           </div>
         <% else %>
           <!-- Guest user -->
