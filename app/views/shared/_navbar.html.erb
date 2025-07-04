@@ -12,15 +12,23 @@
       </div>
 
       <!-- Navigation Links -->
-      <div class="hidden md:flex items-center space-x-8">
-        <%= link_to "#", class: "text-gray-600 hover:text-gray-900 font-medium" do %>
-          Features
-        <% end %>
-        <%= link_to "#", class: "text-gray-600 hover:text-gray-900 font-medium" do %>
-          About
-        <% end %>
-        <%= link_to "#", class: "text-gray-600 hover:text-gray-900 font-medium" do %>
-          Contact
+      <div class="hidden md:flex items-center space-x-6">
+        <% if user_signed_in? %>
+          <%= link_to "Dashboard", dashboard_path, class: "text-gray-600 hover:text-gray-900 font-medium #{'text-blue-600 font-semibold' if current_page?(dashboard_path)}" %>
+          <%= link_to "Income", income_sources_path, class: "text-gray-600 hover:text-gray-900 font-medium #{'text-blue-600 font-semibold' if current_page?(income_sources_path)}" %>
+          <%= link_to "Expenses", expenses_path, class: "text-gray-600 hover:text-gray-900 font-medium #{'text-blue-600 font-semibold' if current_page?(expenses_path)}" %>
+          <%= link_to "Portfolio", assets_path, class: "text-gray-600 hover:text-gray-900 font-medium #{'text-blue-600 font-semibold' if current_page?(assets_path)}" %>
+          <%= link_to "Liabilities", liabilities_path, class: "text-gray-600 hover:text-gray-900 font-medium #{'text-blue-600 font-semibold' if current_page?(liabilities_path)}" %>
+        <% else %>
+          <%= link_to "#", class: "text-gray-600 hover:text-gray-900 font-medium" do %>
+            Features
+          <% end %>
+          <%= link_to "#", class: "text-gray-600 hover:text-gray-900 font-medium" do %>
+            About
+          <% end %>
+          <%= link_to "#", class: "text-gray-600 hover:text-gray-900 font-medium" do %>
+            Contact
+          <% end %>
         <% end %>
       </div>
 
@@ -29,8 +37,6 @@
         <% if user_signed_in? %>
           <!-- Authenticated user -->
           <div class="flex items-center space-x-4">
-            <span class="text-gray-600 text-sm">Welcome, <%= current_user.email %></span>
-            <%= link_to "Dashboard", dashboard_path, class: "text-gray-600 hover:text-gray-900 font-medium" %>
             <%= link_to "Settings", settings_path, class: "text-gray-600 hover:text-gray-900 font-medium" %>
             <%= link_to "Sign Out", destroy_user_session_path, method: :delete, class: "bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-md font-medium transition-colors" %>
           </div>

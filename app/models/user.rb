@@ -8,6 +8,10 @@ class User < ApplicationRecord
   has_many :income_sources, dependent: :destroy
   has_many :expense_categories, dependent: :destroy
   has_many :category_expenses, dependent: :destroy
+  has_many :asset_categories, dependent: :destroy
+  has_many :assets, dependent: :destroy
+  has_many :liability_categories, dependent: :destroy
+  has_many :liabilities, dependent: :destroy
   
   # Currency configuration
   SUPPORTED_CURRENCIES = {
@@ -71,6 +75,44 @@ class User < ApplicationRecord
   
   def profile_complete_for_human_capital?
     date_of_birth.present? && retirement_age.present?
+  end
+  
+  # Asset and liability calculations
+  def total_assets
+    assets.sum(:current_value)
+  end
+  
+  def total_liabilities
+    liabilities.sum(:current_balance)
+  end
+  
+  def net_worth
+    total_assets - total_liabilities
+  end
+  
+  def asset_allocation
+    return {} if total_assets.zero?
+    
+    allocation = {}
+    assets.joins(:asset_category).group('asset_categories.name').sum(:current_value).each do |category, value|
+      allocation[category] = {
+        value: value,
+        percentage: (value / total_assets * 100).round(2)
+      }
+    end
+    allocation
+  end
+  
+  def formatted_total_assets
+    "#{currency_symbol}#{total_assets.to_f.round(2)}"
+  end
+  
+  def formatted_total_liabilities
+    "#{currency_symbol}#{total_liabilities.to_f.round(2)}"
+  end
+  
+  def formatted_net_worth
+    "#{currency_symbol}#{net_worth.to_f.round(2)}"
   end
   
   private
