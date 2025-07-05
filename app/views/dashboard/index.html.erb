@@ -22,12 +22,8 @@
       <div class="bg-gradient-to-br from-emerald-500 to-green-600 rounded-2xl shadow-xl p-8 text-white">
         <div>
           <h3 class="text-xl font-semibold opacity-90 mb-2">Savings Performance</h3>
-          <p class="text-5xl font-bold mb-2"><%= current_user.formatted_savings_rate %></p>
-          <p class="text-base opacity-80 mb-4">of monthly income</p>
-          <div class="pt-4 border-t border-white border-opacity-20">
-            <p class="text-sm opacity-80">Monthly Amount</p>
-            <p class="text-2xl font-bold"><%= format_currency(current_user.disposable_income) %></p>
-          </div>
+          <p class="text-5xl font-bold mb-3"><%= current_user.formatted_savings_rate %></p>
+          <p class="text-base opacity-80">or <%= format_currency(current_user.disposable_income) %> of monthly income</p>
         </div>
       </div>
     </div>
