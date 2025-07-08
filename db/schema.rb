@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_07_04_214549) do
+ActiveRecord::Schema[8.0].define(version: 2025_07_05_203735) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -63,6 +63,19 @@ ActiveRecord::Schema[8.0].define(version: 2025_07_04_214549) do
     t.index ["user_id"], name: "index_expense_categories_on_user_id"
   end
 
+  create_table "income_projections", force: :cascade do |t|
+    t.bigint "income_source_id", null: false
+    t.date "start_date", null: false
+    t.date "end_date"
+    t.decimal "monthly_amount", precision: 10, scale: 2, null: false
+    t.text "description"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["income_source_id", "start_date"], name: "index_income_projections_on_income_source_id_and_start_date"
+    t.index ["income_source_id"], name: "index_income_projections_on_income_source_id"
+    t.index ["start_date", "end_date"], name: "index_income_projections_on_start_date_and_end_date"
+  end
+
   create_table "income_sources", force: :cascade do |t|
     t.string "name"
     t.decimal "monthly_amount", precision: 10, scale: 2
@@ -107,6 +120,8 @@ ActiveRecord::Schema[8.0].define(version: 2025_07_04_214549) do
     t.string "preferred_currency", default: "USD", null: false
     t.date "date_of_birth"
     t.integer "retirement_age", default: 65
+    t.decimal "discount_rate", precision: 5, scale: 4, default: "0.05", null: false
+    t.decimal "risk_aversion_coefficient", precision: 8, scale: 2, default: "3.0"
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end
@@ -117,6 +132,7 @@ ActiveRecord::Schema[8.0].define(version: 2025_07_04_214549) do
   add_foreign_key "category_expenses", "expense_categories"
   add_foreign_key "category_expenses", "users"
   add_foreign_key "expense_categories", "users"
+  add_foreign_key "income_projections", "income_sources"
   add_foreign_key "income_sources", "users"
   add_foreign_key "liabilities", "liability_categories"
   add_foreign_key "liabilities", "users"

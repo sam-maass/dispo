@@ -5,6 +5,7 @@
       <p class="mt-2 text-gray-600">Manage your investment portfolio and asset allocation</p>
     </div>
     <div class="flex space-x-4">
+      <%= link_to "Allocation", portfolio_allocation_path, class: "bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-md font-medium transition-colors" %>
       <%= link_to "Categories", asset_categories_path, class: "bg-gray-200 hover:bg-gray-300 text-gray-900 px-4 py-2 rounded-md font-medium transition-colors" %>
       <%= link_to "Add Asset", new_asset_path, class: "bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md font-medium transition-colors" %>
     </div>
@@ -44,6 +45,7 @@
             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Category</th>
             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Current Value</th>
             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Expected Return</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Monthly Return</th>
             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Volatility</th>
             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
           </tr>
@@ -67,6 +69,10 @@
               </td>
               <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                 <%= asset.formatted_expected_return %>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap">
+                <div class="text-sm text-gray-900"><%= asset.formatted_expected_monthly_return %></div>
+                <div class="text-sm text-green-600"><%= asset.formatted_expected_monthly_return_amount %></div>
               </td>
               <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                 <%= asset.formatted_volatility %>

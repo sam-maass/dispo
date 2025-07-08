@@ -22,6 +22,7 @@ Rails.application.routes.draw do
   # Asset management
   resources :assets, except: [:show], path: 'portfolio'
   resources :asset_categories, except: [:show], path: 'portfolio/categories'
+  get "portfolio/allocation", to: "allocation#index"
   
   # Liability management
   resources :liabilities, except: [:show]
