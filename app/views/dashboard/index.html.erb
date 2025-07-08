@@ -8,22 +8,73 @@
 
   <!-- Tier 1: Hero Metrics -->
   <div class="mb-16">
-    <div class="grid md:grid-cols-2 gap-8">
-      <!-- Lifetime Net Worth Hero Card -->
-      <div class="bg-gradient-to-br from-indigo-600 to-purple-700 rounded-2xl shadow-xl p-8 text-white">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+      <!-- Current Wealth Hero Card -->
+      <div class="bg-gradient-to-br from-blue-600 to-indigo-700 rounded-2xl shadow-xl p-6 md:p-8 text-white">
         <div>
-          <h3 class="text-xl font-semibold opacity-90 mb-2">Lifetime Net Worth</h3>
-          <p class="text-5xl font-bold mb-3"><%= format_currency(current_user.lifetime_net_worth) %></p>
-          <p class="text-base opacity-80">Current assets + future earning potential</p>
+          <div class="flex items-center mb-2">
+            <svg class="w-6 h-6 mr-2 opacity-90" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+            </svg>
+            <h3 class="text-xl font-semibold opacity-90">Wealth</h3>
+          </div>
+          <p class="text-3xl md:text-4xl font-bold mb-4"><%= @wealth %></p>
+          <div class="space-y-2">
+            <div class="flex justify-between items-center">
+              <span class="text-sm opacity-80">Assets</span>
+              <span class="text-sm font-medium"><%= @financial_capital %></span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-sm opacity-80">Human Capital</span>
+              <span class="text-sm font-medium"><%= @human_capital %></span>
+            </div>
+          </div>
         </div>
       </div>
 
-      <!-- Savings Performance Hero Card -->
-      <div class="bg-gradient-to-br from-emerald-500 to-green-600 rounded-2xl shadow-xl p-8 text-white">
+      <!-- Monthly Gain Hero Card -->
+      <div class="bg-gradient-to-br from-emerald-500 to-green-600 rounded-2xl shadow-xl p-6 md:p-8 text-white">
         <div>
-          <h3 class="text-xl font-semibold opacity-90 mb-2">Savings Performance</h3>
-          <p class="text-5xl font-bold mb-3"><%= current_user.formatted_savings_rate %></p>
-          <p class="text-base opacity-80">or <%= format_currency(current_user.disposable_income) %> of monthly income</p>
+          <div class="flex items-center mb-2">
+            <svg class="w-6 h-6 mr-2 opacity-90" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6z"/>
+            </svg>
+            <h3 class="text-xl font-semibold opacity-90">Monthly Gain</h3>
+          </div>
+          <p class="text-3xl md:text-4xl font-bold mb-4"><%= @monthly_gain %></p>
+          <div class="space-y-2">
+            <div class="flex justify-between items-center">
+              <span class="text-sm opacity-80">Portfolio Returns (<%= @portfolio_annual_return %>)</span>
+              <span class="text-sm font-medium"><%= @portfolio_returns %></span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-sm opacity-80">Disposable Income</span>
+              <span class="text-sm font-medium"><%= @disposable_income %></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Wealth at Retirement Hero Card -->
+      <div class="bg-gradient-to-br from-purple-600 to-violet-700 rounded-2xl shadow-xl p-6 md:p-8 text-white">
+        <div>
+          <div class="flex items-center mb-2">
+            <svg class="w-6 h-6 mr-2 opacity-90" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+            </svg>
+            <h3 class="text-xl font-semibold opacity-90">Wealth at Retirement</h3>
+          </div>
+          <p class="text-3xl md:text-4xl font-bold mb-4"><%= @retirement_wealth %></p>
+          <div class="space-y-2">
+            <div class="flex justify-between items-center">
+              <span class="text-sm opacity-80">FIRE Age</span>
+              <span class="text-sm font-medium"><%= @fire_age %></span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-sm opacity-80">Monthly Annuity at Retirement</span>
+              <span class="text-sm font-medium"><%= @monthly_annuity %></span>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -42,7 +93,7 @@
         <p class="text-sm text-gray-600">Your assets, liabilities, and portfolio allocation</p>
       </div>
     </div>
-    <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
         <!-- Current Net Worth -->
         <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-5 hover:shadow-md transition-shadow">
           <h4 class="text-sm font-medium text-gray-600 mb-1">Current Net Worth</h4>
@@ -68,6 +119,20 @@
           <p class="text-xs text-gray-500 mt-1 mb-3"><%= current_user.liabilities.count %> liabilit<%= current_user.liabilities.count == 1 ? 'y' : 'ies' %></p>
           <%= link_to "Manage Liabilities", liabilities_path,
               class: "inline-block text-xs font-medium text-red-600 hover:text-red-800 bg-red-50 hover:bg-red-100 px-3 py-1 rounded-full transition-colors" %>
+        </div>
+
+        <!-- Portfolio Expected Return -->
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-5 hover:shadow-md transition-shadow">
+          <h4 class="text-sm font-medium text-gray-600 mb-1">Portfolio Expected Return</h4>
+          <% if current_user.total_assets > 0 %>
+            <p class="text-lg font-bold text-green-600"><%= @portfolio_monthly_return %></p>
+            <p class="text-xs text-gray-500 mt-1 mb-3"><%= @portfolio_monthly_return_amount %> monthly</p>
+          <% else %>
+            <p class="text-lg font-bold text-gray-400">--</p>
+            <p class="text-xs text-gray-500 mt-1 mb-3">No assets yet</p>
+          <% end %>
+          <%= link_to "View Portfolio", assets_path,
+              class: "inline-block text-xs font-medium text-green-600 hover:text-green-800 bg-green-50 hover:bg-green-100 px-3 py-1 rounded-full transition-colors" %>
         </div>
 
         <!-- Asset Allocation -->

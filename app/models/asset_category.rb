@@ -20,23 +20,23 @@ class AssetCategory < ApplicationRecord
     
     case name
     when "Stocks"
-      0.10  # 10%
+      0.07   # 7.0% real (range: 5.0-7.5% across U.S./Global)
     when "Bonds"
-      0.04  # 4%
+      0.025  # 2.5% real (range: 1.5-3.5% across Gov/Corporate)
     when "Index ETFs"
-      0.08  # 8%
+      0.06   # 6.0% real (range: 5.5-6.5% global equity)
     when "Mutual Funds"
-      0.07  # 7%
+      0.05   # 5.0% real (range: 4.5-5.5% actively managed)
     when "Real Estate"
-      0.06  # 6%
+      0.045  # 4.5% real (range: 3.5-5.5% direct residential)
     when "Commodities"
-      0.05  # 5%
+      0.025  # 2.5% real (range: -0.5-4.5% across Gold/Silver/Oil)
     when "Cash"
-      0.02  # 2%
+      0.005  # 0.5% real (range: 0.0-1.0% T-Bills/equivalents)
     when "Cryptocurrency"
-      0.15  # 15%
+      0.075  # 7.5% real (range: 2.5-12.5% highly speculative)
     else
-      0.06  # Default 6%
+      0.04   # Default 4% real
     end
   end
 
@@ -45,23 +45,23 @@ class AssetCategory < ApplicationRecord
     
     case name
     when "Stocks"
-      0.20  # 20%
+      0.17   # 17.0% (range: 15.0-19.0% across U.S./Global)
     when "Bonds"
-      0.05  # 5%
+      0.065  # 6.5% (range: 5.0-8.0% across Gov/Corporate)
     when "Index ETFs"
-      0.15  # 15%
+      0.16   # 16.0% (range: 15.0-17.0% global equity)
     when "Mutual Funds"
-      0.18  # 18%
+      0.175  # 17.5% (range: 16.0-19.0% actively managed)
     when "Real Estate"
-      0.12  # 12%
+      0.12   # 12.0% (range: 10.0-14.0% direct residential)
     when "Commodities"
-      0.25  # 25%
+      0.26   # 26.0% (range: 15.0-45.0% across Gold/Silver/Oil)
     when "Cash"
-      0.01  # 1%
+      0.005  # 0.5% (less than 1.0%)
     when "Cryptocurrency"
-      0.60  # 60%
+      0.70   # 70.0% (range: 60.0-80.0% highly volatile)
     else
-      0.15  # Default 15%
+      0.15   # Default 15%
     end
   end
 
