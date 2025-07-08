@@ -141,6 +141,157 @@ class User < ApplicationRecord
   def formatted_financial_runway
     "#{financial_runway} months"
   end
+
+  # Portfolio return calculations
+  def total_portfolio_expected_annual_return
+    return 0 if total_assets.zero?
+    
+    weighted_return = assets.sum { |asset| asset.current_value * asset.expected_return }
+    weighted_return / total_assets
+  end
+
+  def total_portfolio_expected_monthly_return
+    (1 + total_portfolio_expected_annual_return)**(1.0/12) - 1
+  end
+
+  def total_portfolio_expected_monthly_return_amount
+    assets.sum(&:expected_monthly_return_amount)
+  end
+
+  def formatted_total_portfolio_expected_monthly_return
+    "#{(total_portfolio_expected_monthly_return * 100).round(2)}%"
+  end
+
+  def formatted_total_portfolio_expected_annual_return
+    "#{(total_portfolio_expected_annual_return * 100).round(2)}%"
+  end
+
+  def formatted_total_portfolio_expected_monthly_return_amount
+    "#{currency_symbol}#{total_portfolio_expected_monthly_return_amount.to_f.round(2)}"
+  end
+
+  # Monthly gain calculation (portfolio returns + disposable income)
+  def total_monthly_gain
+    total_portfolio_expected_monthly_return_amount + disposable_income
+  end
+
+  def formatted_total_monthly_gain
+    "#{currency_symbol}#{total_monthly_gain.to_f.round(2)}"
+  end
+
+  # Wealth at retirement calculation
+  def projected_retirement_wealth
+    return 0 unless profile_complete_for_human_capital?
+    return 0 if years_to_retirement <= 0
+    
+    # Use actual portfolio return rate (weighted average of user's assets)
+    annual_return_rate = total_portfolio_expected_annual_return > 0 ? total_portfolio_expected_annual_return : 0.05
+    # Correct compound interest: convert annual rate to true monthly rate
+    monthly_return_rate = (1 + annual_return_rate)**(1.0/12) - 1
+    months_to_retirement = years_to_retirement * 12
+    
+    # Future value of current assets (compound interest)
+    future_value_current_assets = total_assets * ((1 + annual_return_rate) ** years_to_retirement)
+    
+    # Future value of monthly savings (only disposable income, not portfolio returns)
+    monthly_savings = disposable_income > 0 ? disposable_income : 0
+    if monthly_savings > 0 && monthly_return_rate > 0
+      future_value_monthly_savings = monthly_savings * 
+        (((1 + monthly_return_rate) ** months_to_retirement - 1) / monthly_return_rate)
+    else
+      future_value_monthly_savings = monthly_savings * months_to_retirement
+    end
+    
+    future_value_current_assets + future_value_monthly_savings
+  end
+
+  def formatted_projected_retirement_wealth
+    "#{currency_symbol}#{projected_retirement_wealth.to_f.round(2)}"
+  end
+
+  # Retirement progress percentage (based on age)
+  def retirement_progress_percentage
+    return 0 unless profile_complete_for_human_capital?
+    return 100 if years_to_retirement <= 0
+    
+    working_years = retirement_age - 22 # Assume work starts at 22
+    years_worked = current_age - 22
+    
+    return 0 if years_worked <= 0
+    return 100 if years_worked >= working_years
+    
+    (years_worked.to_f / working_years * 100).round(1)
+  end
+
+  # FIRE Age calculation (when you can live off 4% of portfolio)
+  def fire_age
+    return nil unless profile_complete_for_human_capital?
+    return current_age if fire_achieved?
+    
+    # Calculate annual expenses
+    annual_expenses = total_monthly_expenses * 12
+    return nil if annual_expenses <= 0
+    
+    # Target portfolio value (25x annual expenses for 4% rule)
+    fire_target = annual_expenses * 25
+    
+    # Calculate how long to reach FIRE target
+    monthly_savings = disposable_income > 0 ? disposable_income : 0
+    return nil if monthly_savings <= 0
+    
+    annual_return_rate = total_portfolio_expected_annual_return > 0 ? total_portfolio_expected_annual_return : 0.05
+    monthly_return_rate = (1 + annual_return_rate)**(1.0/12) - 1
+    
+    # Calculate years to reach FIRE target
+    if monthly_return_rate > 0
+      # Compound growth formula: solve for time
+      current_value = total_assets
+      
+      # If already at or above target
+      return current_age if current_value >= fire_target
+      
+      # Solve compound interest equation for time
+      # FV = PV(1+r)^t + PMT[((1+r)^t - 1)/r]
+      # Using iterative approach to solve for t
+      years_needed = calculate_years_to_target(current_value, monthly_savings, monthly_return_rate, fire_target)
+    else
+      # Simple calculation without growth
+      remaining_needed = fire_target - total_assets
+      years_needed = (remaining_needed / (monthly_savings * 12)).ceil
+    end
+    
+    current_age + years_needed
+  end
+
+  def fire_achieved?
+    return false unless profile_complete_for_human_capital?
+    annual_expenses = total_monthly_expenses * 12
+    return false if annual_expenses <= 0
+    
+    fire_target = annual_expenses * 25
+    total_assets >= fire_target
+  end
+
+  # Monthly annuity at retirement age (4% rule applied to projected retirement wealth)
+  def monthly_annuity_at_retirement
+    return 0 unless profile_complete_for_human_capital?
+    return 0 if years_to_retirement <= 0
+    
+    # Apply 4% rule to projected retirement wealth
+    annual_annuity = projected_retirement_wealth * 0.04
+    annual_annuity / 12
+  end
+
+  def formatted_fire_age
+    age = fire_age
+    return "FIRE achieved" if fire_achieved?
+    return "N/A" unless age
+    "#{age} years"
+  end
+
+  def formatted_monthly_annuity_at_retirement
+    "#{currency_symbol}#{monthly_annuity_at_retirement.to_f.round(2)}"
+  end
   
   private
   
@@ -154,5 +305,30 @@ class User < ApplicationRecord
     if retirement_age <= current_age
       errors.add(:retirement_age, "must be greater than your current age (#{current_age})")
     end
+  end
+
+  def calculate_years_to_target(current_value, monthly_savings, monthly_rate, target)
+    # Iterative solution for compound interest with regular payments
+    # FV = PV(1+r)^t + PMT[((1+r)^t - 1)/r]
+    years = 1
+    max_years = 100 # Safety limit
+    
+    while years <= max_years
+      months = years * 12
+      future_value_current = current_value * ((1 + monthly_rate) ** months)
+      
+      if monthly_rate > 0
+        future_value_payments = monthly_savings * (((1 + monthly_rate) ** months - 1) / monthly_rate)
+      else
+        future_value_payments = monthly_savings * months
+      end
+      
+      total_future_value = future_value_current + future_value_payments
+      
+      return years if total_future_value >= target
+      years += 1
+    end
+    
+    max_years # Return max if target not reached
   end
 end
