@@ -181,28 +181,7 @@ class User < ApplicationRecord
 
   # Wealth at retirement calculation
   def projected_retirement_wealth
-    return 0 unless profile_complete_for_human_capital?
-    return 0 if years_to_retirement <= 0
-    
-    # Use actual portfolio return rate (weighted average of user's assets)
-    annual_return_rate = total_portfolio_expected_annual_return > 0 ? total_portfolio_expected_annual_return : 0.05
-    # Correct compound interest: convert annual rate to true monthly rate
-    monthly_return_rate = (1 + annual_return_rate)**(1.0/12) - 1
-    months_to_retirement = years_to_retirement * 12
-    
-    # Future value of current assets (compound interest)
-    future_value_current_assets = total_assets * ((1 + annual_return_rate) ** years_to_retirement)
-    
-    # Future value of monthly savings (only disposable income, not portfolio returns)
-    monthly_savings = disposable_income > 0 ? disposable_income : 0
-    if monthly_savings > 0 && monthly_return_rate > 0
-      future_value_monthly_savings = monthly_savings * 
-        (((1 + monthly_return_rate) ** months_to_retirement - 1) / monthly_return_rate)
-    else
-      future_value_monthly_savings = monthly_savings * months_to_retirement
-    end
-    
-    future_value_current_assets + future_value_monthly_savings
+    WealthCalculator.new(self).projected_retirement_wealth
   end
 
   def formatted_projected_retirement_wealth
@@ -225,51 +204,11 @@ class User < ApplicationRecord
 
   # FIRE Age calculation (when you can live off 4% of portfolio)
   def fire_age
-    return nil unless profile_complete_for_human_capital?
-    return current_age if fire_achieved?
-    
-    # Calculate annual expenses
-    annual_expenses = total_monthly_expenses * 12
-    return nil if annual_expenses <= 0
-    
-    # Target portfolio value (25x annual expenses for 4% rule)
-    fire_target = annual_expenses * 25
-    
-    # Calculate how long to reach FIRE target
-    monthly_savings = disposable_income > 0 ? disposable_income : 0
-    return nil if monthly_savings <= 0
-    
-    annual_return_rate = total_portfolio_expected_annual_return > 0 ? total_portfolio_expected_annual_return : 0.05
-    monthly_return_rate = (1 + annual_return_rate)**(1.0/12) - 1
-    
-    # Calculate years to reach FIRE target
-    if monthly_return_rate > 0
-      # Compound growth formula: solve for time
-      current_value = total_assets
-      
-      # If already at or above target
-      return current_age if current_value >= fire_target
-      
-      # Solve compound interest equation for time
-      # FV = PV(1+r)^t + PMT[((1+r)^t - 1)/r]
-      # Using iterative approach to solve for t
-      years_needed = calculate_years_to_target(current_value, monthly_savings, monthly_return_rate, fire_target)
-    else
-      # Simple calculation without growth
-      remaining_needed = fire_target - total_assets
-      years_needed = (remaining_needed / (monthly_savings * 12)).ceil
-    end
-    
-    current_age + years_needed
+    WealthCalculator.new(self).fire_age
   end
 
   def fire_achieved?
-    return false unless profile_complete_for_human_capital?
-    annual_expenses = total_monthly_expenses * 12
-    return false if annual_expenses <= 0
-    
-    fire_target = annual_expenses * 25
-    total_assets >= fire_target
+    WealthCalculator.new(self).fire_achieved?
   end
 
   # Monthly annuity at retirement age (4% rule applied to projected retirement wealth)
@@ -292,8 +231,117 @@ class User < ApplicationRecord
   def formatted_monthly_annuity_at_retirement
     "#{currency_symbol}#{monthly_annuity_at_retirement.to_f.round(2)}"
   end
-  
+
+  # Wealth projections by year using actual portfolio returns
+  def wealth_projections_by_year
+    WealthCalculator.new(self).wealth_projections_by_year
+  end
+
+  # FIRE projections by year (until FIRE age)
+  def fire_projections_by_year
+    return [] unless fire_age
+    
+    annual_expenses = total_monthly_expenses * 12
+    fire_target = annual_expenses * 25
+    annual_return_rate = total_portfolio_expected_annual_return > 0 ? total_portfolio_expected_annual_return : 0.05
+    monthly_return_rate = (1 + annual_return_rate)**(1.0/12) - 1
+    monthly_savings = disposable_income > 0 ? disposable_income : 0
+    current_assets = total_assets
+    
+    projections = []
+    years_to_fire = fire_age - current_age
+    
+    (0..years_to_fire).each do |year|
+      months = year * 12
+      
+      # Future value of current assets
+      future_assets = current_assets * ((1 + annual_return_rate) ** year)
+      
+      # Future value of monthly savings
+      if monthly_savings > 0 && monthly_return_rate > 0 && months > 0
+        future_savings = monthly_savings * (((1 + monthly_return_rate) ** months - 1) / monthly_return_rate)
+      else
+        future_savings = monthly_savings * months
+      end
+      
+      total_wealth = future_assets + future_savings
+      fire_progress = (total_wealth / fire_target * 100).round(1)
+      
+      projections << {
+        year: current_age + year,
+        age: current_age + year,
+        total_wealth: total_wealth,
+        fire_target: fire_target,
+        fire_progress: fire_progress,
+        monthly_passive_income: total_wealth * 0.04 / 12,
+        monthly_expenses: total_monthly_expenses
+      }
+    end
+    
+    projections
+  end
+
+  # Calculate wealth impact of different monthly contribution amounts
+  def wealth_impact_by_contribution(contribution_change)
+    return 0 unless profile_complete_for_human_capital?
+    return 0 if years_to_retirement <= 0
+    
+    adjusted_monthly_savings = disposable_income + contribution_change
+    return 0 if adjusted_monthly_savings < 0
+    
+    # Use actual portfolio return rate (weighted average of user's assets)
+    annual_return_rate = total_portfolio_expected_annual_return > 0 ? total_portfolio_expected_annual_return : 0.05
+    monthly_return_rate = (1 + annual_return_rate)**(1.0/12) - 1
+    months_to_retirement = years_to_retirement * 12
+    
+    # Future value of current assets (unchanged)
+    future_value_current_assets = total_assets * ((1 + annual_return_rate) ** years_to_retirement)
+    
+    # Future value of adjusted monthly savings
+    if adjusted_monthly_savings > 0 && monthly_return_rate > 0
+      future_value_adjusted_savings = adjusted_monthly_savings * 
+        (((1 + monthly_return_rate) ** months_to_retirement - 1) / monthly_return_rate)
+    else
+      future_value_adjusted_savings = adjusted_monthly_savings * months_to_retirement
+    end
+    
+    future_value_current_assets + future_value_adjusted_savings
+  end
+
+  # Capital gains tax calculation with German brackets
+  def calculate_capital_gains_tax(capital_gains)
+    WealthCalculator.new(self).send(:calculate_capital_gains_tax, capital_gains)
+  end
+
   private
+
+  def months_remaining_in_current_year
+    WealthCalculator.new(self).send(:months_remaining_in_current_year)
+  end
+
+  def months_until_retirement_in_final_year
+    WealthCalculator.new(self).send(:months_until_retirement_in_final_year)
+  end
+
+  private
+
+  def human_capital_at_age(age)
+    return 0 if age >= retirement_age
+    
+    years_remaining = retirement_age - age
+    return 0 if years_remaining <= 0
+    
+    # Simple human capital calculation - can be enhanced
+    annual_income = total_monthly_income * 12
+    discount_rate = 0.03 # Conservative discount rate for human capital
+    
+    # Present value of future income stream
+    if discount_rate > 0
+      annual_income * (1 - (1 + discount_rate) ** -years_remaining) / discount_rate
+    else
+      annual_income * years_remaining
+    end
+  end
   
   def should_validate_profile?
     false # Only validate when explicitly updating profile
