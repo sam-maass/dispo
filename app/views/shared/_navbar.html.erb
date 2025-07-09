@@ -15,6 +15,7 @@
       <div class="hidden md:flex items-center space-x-6">
         <% if user_signed_in? %>
           <%= link_to "Dashboard", dashboard_path, class: "text-gray-600 hover:text-gray-900 font-medium #{'text-blue-600 font-semibold' if current_page?(dashboard_path)}" %>
+          <%= link_to "Wealth Development", wealth_development_path, class: "text-gray-600 hover:text-gray-900 font-medium #{'text-blue-600 font-semibold' if current_page?(wealth_development_path)}" %>
           <%= link_to "Income", income_sources_path, class: "text-gray-600 hover:text-gray-900 font-medium #{'text-blue-600 font-semibold' if current_page?(income_sources_path)}" %>
           <%= link_to "Expenses", expenses_path, class: "text-gray-600 hover:text-gray-900 font-medium #{'text-blue-600 font-semibold' if current_page?(expenses_path)}" %>
           <%= link_to "Portfolio", assets_path, class: "text-gray-600 hover:text-gray-900 font-medium #{'text-blue-600 font-semibold' if current_page?(assets_path)}" %>

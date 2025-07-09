@@ -24,6 +24,9 @@ Rails.application.routes.draw do
   resources :asset_categories, except: [:show], path: 'portfolio/categories'
   get "portfolio/allocation", to: "allocation#index"
   
+  # Wealth development
+  get "wealth-development", to: "wealth_development#index"
+  
   # Liability management
   resources :liabilities, except: [:show]
   resources :liability_categories, except: [:show]

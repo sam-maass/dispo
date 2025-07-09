@@ -1,0 +1,155 @@
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+  <!-- Wealth Development Header -->
+  <div class="text-center mb-12">
+    <h1 class="text-4xl font-bold text-gray-900 mb-3">Wealth Development</h1>
+    <p class="text-lg text-gray-600">Your path to financial independence based on your actual portfolio</p>
+  </div>
+
+  <!-- Current State Summary -->
+  <div class="bg-white rounded-2xl shadow-lg p-6 mb-8">
+    <h2 class="text-2xl font-bold text-gray-900 mb-6">Current Financial State</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
+      <div class="text-center">
+        <div class="text-3xl font-bold text-blue-600"><%= @current_age %></div>
+        <div class="text-sm text-gray-600">Current Age</div>
+      </div>
+      <div class="text-center">
+        <div class="text-3xl font-bold text-green-600"><%= number_to_currency(@current_assets, unit: current_user.currency_symbol) %></div>
+        <div class="text-sm text-gray-600">Current Assets</div>
+      </div>
+      <div class="text-center">
+        <div class="text-3xl font-bold text-purple-600"><%= number_to_currency(@current_human_capital, unit: current_user.currency_symbol) %></div>
+        <div class="text-sm text-gray-600">Human Capital</div>
+      </div>
+      <div class="text-center">
+        <div class="text-3xl font-bold text-indigo-600"><%= number_to_currency(@monthly_disposable_income, unit: current_user.currency_symbol) %></div>
+        <div class="text-sm text-gray-600">Monthly Savings</div>
+      </div>
+      <div class="text-center">
+        <div class="text-3xl font-bold text-orange-600"><%= number_to_percentage(@portfolio_annual_return * 100, precision: 2) %></div>
+        <div class="text-sm text-gray-600">Portfolio Return</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Wealth Projections -->
+  <div class="bg-white rounded-2xl shadow-lg p-6 mb-8">
+    <div class="flex justify-between items-center mb-6">
+      <div>
+        <h2 class="text-2xl font-bold text-gray-900">Wealth Projections</h2>
+        <p class="text-gray-600">Based on your actual portfolio composition and expected returns</p>
+      </div>
+      <button id="toggle-all-years" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+        Show All Years
+      </button>
+    </div>
+    
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead class="bg-blue-50">
+          <tr>
+            <th class="px-4 py-3 text-left font-medium text-blue-700">Year</th>
+            <th class="px-4 py-3 text-left font-medium text-blue-700">Age</th>
+            <th class="px-4 py-3 text-right font-medium text-blue-700">Assets at Start</th>
+            <th class="px-4 py-3 text-right font-medium text-blue-700">Investment Returns</th>
+            <th class="px-4 py-3 text-right font-medium text-blue-700">Capital Gains Tax</th>
+            <th class="px-4 py-3 text-right font-medium text-blue-700">Contributions</th>
+            <th class="px-4 py-3 text-right font-medium text-blue-700">Assets at End</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-200">
+          <% @wealth_projections.each_with_index do |projection, index| %>
+            <% 
+              # Show every 5th year, plus year 0, retirement year, and FIRE achieved year
+              is_milestone = index == 0 || index % 5 == 0 || index == @wealth_projections.length - 1 || projection[:fire_achieved]
+              row_class = is_milestone ? 'milestone-row' : 'detail-row'
+              row_class += ' hidden' unless is_milestone
+            %>
+            <tr class="<%= row_class %> <%= 'bg-blue-25' if index % 2 == 0 %>">
+              <td class="px-4 py-3 font-medium">
+                <div class="flex items-center gap-2">
+                  <div>
+                    <%= projection[:calendar_year] %>
+                    <% if projection[:months_in_period] && projection[:months_in_period] != 12 %>
+                      <span class="text-xs text-gray-500 block">(<%= projection[:months_in_period].round(1) %> months)</span>
+                    <% end %>
+                  </div>
+                  <% if projection[:fire_achieved] %>
+                    <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-orange-100 text-orange-800 border border-orange-200">
+                      🔥 FIRE
+                    </span>
+                  <% end %>
+                </div>
+              </td>
+              <td class="px-4 py-3"><%= projection[:age] %></td>
+              <td class="px-4 py-3 text-right"><%= number_to_currency(projection[:starting_assets], unit: current_user.currency_symbol) %></td>
+              <td class="px-4 py-3 text-right text-green-600"><%= number_to_currency(projection[:portfolio_return_amount], unit: current_user.currency_symbol) %></td>
+              <td class="px-4 py-3 text-right text-red-600"><%= number_to_currency(projection[:capital_gains_tax], unit: current_user.currency_symbol) %></td>
+              <td class="px-4 py-3 text-right text-blue-600"><%= number_to_currency(projection[:savings_contributions], unit: current_user.currency_symbol) %></td>
+              <td class="px-4 py-3 text-right font-semibold"><%= number_to_currency(projection[:ending_assets], unit: current_user.currency_symbol) %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Key Takeaways -->
+  <div class="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-2xl p-6">
+    <h2 class="text-2xl font-bold text-gray-900 mb-4">Key Takeaways</h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="bg-white rounded-lg p-4">
+        <h3 class="font-semibold text-gray-900 mb-2">Portfolio Performance</h3>
+        <p class="text-sm text-gray-600">Your portfolio is expected to return <span class="font-semibold text-orange-600"><%= number_to_percentage(@portfolio_annual_return * 100, precision: 2) %></span> annually based on your asset allocation.</p>
+      </div>
+      <div class="bg-white rounded-lg p-4">
+        <h3 class="font-semibold text-gray-900 mb-2">Retirement Readiness</h3>
+        <p class="text-sm text-gray-600">You're projected to have <span class="font-semibold text-blue-600"><%= number_to_currency(@wealth_calculator.projected_retirement_wealth, unit: current_user.currency_symbol) %></span> at retirement age <%= @retirement_age %>.</p>
+      </div>
+      <div class="bg-white rounded-lg p-4">
+        <h3 class="font-semibold text-gray-900 mb-2">Time to FIRE</h3>
+        <p class="text-sm text-gray-600">
+          <% if @fire_age %>
+            You could achieve financial independence at age <span class="font-semibold text-orange-600"><%= @fire_age %></span>.
+          <% else %>
+            Increase your savings rate to achieve financial independence before retirement.
+          <% end %>
+        </p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const toggleButton = document.getElementById('toggle-all-years');
+  
+  if (!toggleButton) {
+    console.error('Toggle button not found');
+    return;
+  }
+
+  toggleButton.addEventListener('click', function() {
+    // Get detail rows each time to ensure we have the current state
+    const detailRows = document.querySelectorAll('.detail-row');
+    const hiddenDetailRows = document.querySelectorAll('.detail-row.hidden');
+    const showingAll = hiddenDetailRows.length === 0;
+
+    if (showingAll) {
+      // Hide detail rows
+      detailRows.forEach(row => row.classList.add('hidden'));
+      toggleButton.textContent = 'Show All Years';
+      toggleButton.classList.remove('bg-gray-600');
+      toggleButton.classList.add('bg-blue-600');
+    } else {
+      // Show detail rows
+      detailRows.forEach(row => row.classList.remove('hidden'));
+      toggleButton.textContent = 'Show Key Years Only';
+      toggleButton.classList.remove('bg-blue-600');
+      toggleButton.classList.add('bg-gray-600');
+    }
+  });
+});
+</script>
