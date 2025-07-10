@@ -81,9 +81,8 @@ class WealthCalculator
         # Portfolio return earned this period
         portfolio_return_amount = starting_assets * period_return_rate
         
-        # Calculate capital gains tax on the portfolio return
-        capital_gains_tax = calculate_capital_gains_tax(portfolio_return_amount)
-        net_portfolio_return = portfolio_return_amount - capital_gains_tax
+        # Use full portfolio return without tax calculation
+        net_portfolio_return = portfolio_return_amount
         
         # Savings contributions this period
         period_savings = monthly_savings * months_in_period
@@ -92,7 +91,6 @@ class WealthCalculator
         ending_assets = starting_assets + net_portfolio_return + period_savings
       else
         portfolio_return_amount = 0
-        capital_gains_tax = 0
         net_portfolio_return = 0
         period_savings = 0
         ending_assets = starting_assets
@@ -121,7 +119,6 @@ class WealthCalculator
         age: @user.current_age + year,
         starting_assets: starting_assets,
         portfolio_return_amount: portfolio_return_amount,
-        capital_gains_tax: capital_gains_tax,
         net_portfolio_return: net_portfolio_return,
         savings_contributions: period_savings,
         ending_assets: ending_assets,
@@ -138,21 +135,6 @@ class WealthCalculator
 
   private
 
-  # Capital gains tax calculation with German brackets
-  def calculate_capital_gains_tax(capital_gains)
-    return 0 if capital_gains <= 0
-    
-    # German capital gains tax brackets (hardcoded for now)
-    tax_free_allowance = 1200 # €1,200 tax-free allowance
-    tax_rate = 0.25 # 25% flat tax above allowance
-    
-    if capital_gains <= tax_free_allowance
-      0
-    else
-      taxable_gains = capital_gains - tax_free_allowance
-      taxable_gains * tax_rate
-    end
-  end
 
   def months_remaining_in_current_year
     current_date = Date.current
