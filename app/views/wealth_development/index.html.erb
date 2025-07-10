@@ -53,7 +53,6 @@
             <th class="px-4 py-3 text-left font-medium text-blue-700">Age</th>
             <th class="px-4 py-3 text-right font-medium text-blue-700">Assets at Start</th>
             <th class="px-4 py-3 text-right font-medium text-blue-700">Investment Returns</th>
-            <th class="px-4 py-3 text-right font-medium text-blue-700">Capital Gains Tax</th>
             <th class="px-4 py-3 text-right font-medium text-blue-700">Contributions</th>
             <th class="px-4 py-3 text-right font-medium text-blue-700">Assets at End</th>
           </tr>
@@ -85,7 +84,6 @@
               <td class="px-4 py-3"><%= projection[:age] %></td>
               <td class="px-4 py-3 text-right"><%= number_to_currency(projection[:starting_assets], unit: current_user.currency_symbol) %></td>
               <td class="px-4 py-3 text-right text-green-600"><%= number_to_currency(projection[:portfolio_return_amount], unit: current_user.currency_symbol) %></td>
-              <td class="px-4 py-3 text-right text-red-600"><%= number_to_currency(projection[:capital_gains_tax], unit: current_user.currency_symbol) %></td>
               <td class="px-4 py-3 text-right text-blue-600"><%= number_to_currency(projection[:savings_contributions], unit: current_user.currency_symbol) %></td>
               <td class="px-4 py-3 text-right font-semibold"><%= number_to_currency(projection[:ending_assets], unit: current_user.currency_symbol) %></td>
             </tr>

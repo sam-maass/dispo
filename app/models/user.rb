@@ -308,10 +308,6 @@ class User < ApplicationRecord
     future_value_current_assets + future_value_adjusted_savings
   end
 
-  # Capital gains tax calculation with German brackets
-  def calculate_capital_gains_tax(capital_gains)
-    WealthCalculator.new(self).send(:calculate_capital_gains_tax, capital_gains)
-  end
 
   private
 
