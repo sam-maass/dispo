@@ -20,7 +20,14 @@ Rails.application.routes.draw do
   resources :expense_categories, except: [:show]
   
   # Asset management
-  resources :assets, except: [:show], path: 'portfolio'
+  resources :assets, except: [:show], path: 'portfolio' do
+    member do
+      patch :update_field
+    end
+    collection do
+      get 'category_defaults/:category_id', to: 'assets#category_defaults', as: :category_defaults
+    end
+  end
   resources :asset_categories, except: [:show], path: 'portfolio/categories'
   get "portfolio/allocation", to: "allocation#index"
   
