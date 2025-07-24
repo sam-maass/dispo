@@ -1,6 +1,6 @@
 class ExpenseCategoriesController < ApplicationController
   before_action :authenticate_user!
-  before_action :set_expense_category, only: [:edit, :update, :destroy]
+  before_action :set_expense_category, only: [ :edit, :update, :destroy ]
 
   def index
     @predefined_categories = ExpenseCategory.predefined.order(:name)
@@ -14,9 +14,9 @@ class ExpenseCategoriesController < ApplicationController
   def create
     @expense_category = current_user.expense_categories.build(expense_category_params)
     @expense_category.is_predefined = false
-    
+
     if @expense_category.save
-      redirect_to expense_categories_path, notice: 'Custom category was successfully created.'
+      redirect_to expense_categories_path, notice: "Custom category was successfully created."
     else
       render :new, status: :unprocessable_entity
     end
@@ -27,7 +27,7 @@ class ExpenseCategoriesController < ApplicationController
 
   def update
     if @expense_category.update(expense_category_params)
-      redirect_to expense_categories_path, notice: 'Category was successfully updated.'
+      redirect_to expense_categories_path, notice: "Category was successfully updated."
     else
       render :edit, status: :unprocessable_entity
     end
@@ -35,7 +35,7 @@ class ExpenseCategoriesController < ApplicationController
 
   def destroy
     @expense_category.destroy
-    redirect_to expense_categories_path, notice: 'Category was successfully deleted.'
+    redirect_to expense_categories_path, notice: "Category was successfully deleted."
   end
 
   private

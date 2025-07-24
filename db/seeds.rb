@@ -55,7 +55,7 @@ end
 
 puts "Created #{asset_categories.length} predefined asset categories"
 
-# Create predefined liability categories  
+# Create predefined liability categories
 liability_categories = [
   { name: "Mortgage", description: "Home mortgage and property loans" },
   { name: "Credit Cards", description: "Credit card debt and revolving credit" },

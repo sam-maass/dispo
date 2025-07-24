@@ -12,36 +12,36 @@ Rails.application.routes.draw do
 
   # Application routes
   get "dashboard", to: "dashboard#index"
-  resources :income_sources, except: [:show]
-  
+  resources :income_sources, except: [ :show ]
+
   # Expense management
   get "expenses", to: "category_expenses#index"
   patch "expenses", to: "category_expenses#update"
-  resources :expense_categories, except: [:show]
-  
+  resources :expense_categories, except: [ :show ]
+
   # Asset management
-  resources :assets, except: [:show], path: 'portfolio' do
+  resources :assets, except: [ :show ], path: "portfolio" do
     member do
       patch :update_field
     end
     collection do
-      get 'category_defaults/:category_id', to: 'assets#category_defaults', as: :category_defaults
+      get "category_defaults/:category_id", to: "assets#category_defaults", as: :category_defaults
     end
   end
-  resources :asset_categories, except: [:show], path: 'portfolio/categories'
+  resources :asset_categories, except: [ :show ], path: "portfolio/categories"
   get "portfolio/allocation", to: "allocation#index"
-  
+
   # Wealth development
   get "wealth-development", to: "wealth_development#index"
-  
+
   # Liability management
-  resources :liabilities, except: [:show]
-  resources :liability_categories, except: [:show]
-  
+  resources :liabilities, except: [ :show ]
+  resources :liability_categories, except: [ :show ]
+
   # User settings
   get "settings", to: "settings#index"
   patch "settings", to: "settings#update"
-  
+
   # Defines the root path route ("/")
   root "home#index"
 end

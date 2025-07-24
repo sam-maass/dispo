@@ -7,9 +7,9 @@ class SettingsController < ApplicationController
   def update
     # Enable profile validation when updating
     current_user.define_singleton_method(:should_validate_profile?) { true }
-    
+
     if current_user.update(user_params)
-      redirect_to settings_path, notice: 'Settings updated successfully.'
+      redirect_to settings_path, notice: "Settings updated successfully."
     else
       render :index, status: :unprocessable_entity
     end
