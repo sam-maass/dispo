@@ -82,7 +82,7 @@ class UpdateAssetCategories < ActiveRecord::Migration[8.0]
     # Remove new categories that were added
     new_category_names = [
       "Bond ETFs / Funds",
-      "High-Yield Savings / Call Money", 
+      "High-Yield Savings / Call Money",
       "Time Deposits / Fixed-Term Deposits",
       "Money Market Funds",
       "Primary Residence",

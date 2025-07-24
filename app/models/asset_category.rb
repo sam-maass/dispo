@@ -17,7 +17,7 @@ class AssetCategory < ApplicationRecord
 
   def preset_expected_return
     return expected_return if custom? && expected_return.present?
-    
+
     case name
     # Equities (Aktien)
     when "Individual Stocks"
@@ -61,7 +61,7 @@ class AssetCategory < ApplicationRecord
 
   def preset_volatility
     return volatility if custom? && volatility.present?
-    
+
     case name
     # Equities (Aktien)
     when "Individual Stocks"

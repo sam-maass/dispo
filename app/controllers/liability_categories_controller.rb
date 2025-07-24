@@ -1,6 +1,6 @@
 class LiabilityCategoriesController < ApplicationController
   before_action :authenticate_user!
-  before_action :set_liability_category, only: [:edit, :update, :destroy]
+  before_action :set_liability_category, only: [ :edit, :update, :destroy ]
 
   def index
     @predefined_categories = LiabilityCategory.predefined
@@ -16,7 +16,7 @@ class LiabilityCategoriesController < ApplicationController
     @liability_category.predefined = false
 
     if @liability_category.save
-      redirect_to liability_categories_path, notice: 'Liability category was successfully created.'
+      redirect_to liability_categories_path, notice: "Liability category was successfully created."
     else
       render :new, status: :unprocessable_entity
     end
@@ -24,18 +24,18 @@ class LiabilityCategoriesController < ApplicationController
 
   def edit
     # Only allow editing of custom categories
-    redirect_to liability_categories_path, alert: 'Cannot edit predefined categories.' if @liability_category.predefined?
+    redirect_to liability_categories_path, alert: "Cannot edit predefined categories." if @liability_category.predefined?
   end
 
   def update
     # Only allow updating of custom categories
     if @liability_category.predefined?
-      redirect_to liability_categories_path, alert: 'Cannot edit predefined categories.'
+      redirect_to liability_categories_path, alert: "Cannot edit predefined categories."
       return
     end
 
     if @liability_category.update(liability_category_params)
-      redirect_to liability_categories_path, notice: 'Liability category was successfully updated.'
+      redirect_to liability_categories_path, notice: "Liability category was successfully updated."
     else
       render :edit, status: :unprocessable_entity
     end
@@ -44,17 +44,17 @@ class LiabilityCategoriesController < ApplicationController
   def destroy
     # Only allow deletion of custom categories
     if @liability_category.predefined?
-      redirect_to liability_categories_path, alert: 'Cannot delete predefined categories.'
+      redirect_to liability_categories_path, alert: "Cannot delete predefined categories."
       return
     end
 
     if @liability_category.liabilities.any?
-      redirect_to liability_categories_path, alert: 'Cannot delete category with existing liabilities.'
+      redirect_to liability_categories_path, alert: "Cannot delete category with existing liabilities."
       return
     end
 
     @liability_category.destroy
-    redirect_to liability_categories_path, notice: 'Liability category was successfully deleted.'
+    redirect_to liability_categories_path, notice: "Liability category was successfully deleted."
   end
 
   private

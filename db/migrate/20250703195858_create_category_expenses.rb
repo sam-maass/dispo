@@ -10,8 +10,8 @@ class CreateCategoryExpenses < ActiveRecord::Migration[8.0]
 
       t.timestamps
     end
-    
-    add_index :category_expenses, [:user_id, :expense_category_id, :month, :year], 
+
+    add_index :category_expenses, [ :user_id, :expense_category_id, :month, :year ],
               unique: true, name: 'index_category_expenses_unique'
   end
 end

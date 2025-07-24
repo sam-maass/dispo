@@ -95,7 +95,7 @@ class Asset < ApplicationRecord
   def clear_user_financial_cache
     user.clear_financial_cache! if user.present?
   end
-  
+
 
   def set_category_defaults_if_blank
     if asset_category.present?

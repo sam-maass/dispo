@@ -11,17 +11,17 @@ class AllocationOptimizationService
 
     risk_free_rate = cash_return_rate
     risk_aversion = user.risk_aversion_coefficient || 3.0
-    
+
     # Calculate optimal weights using Merton's formula
     optimal_weights = {}
     total_optimal_weight = 0
 
     portfolio_items.each do |item|
       next if item[:category] == "Cash" # Skip cash in optimization
-      
+
       excess_return = item[:expected_return] - risk_free_rate
       variance = item[:volatility] ** 2
-      
+
       # Merton's optimal weight: w* = (μ - r) / (γ * σ²)
       if variance > 0 && excess_return > 0
         optimal_weight = excess_return / (risk_aversion * variance)
@@ -40,7 +40,7 @@ class AllocationOptimizationService
 
     # Add cash allocation (remainder)
     optimal_weights["Cash"] = 1.0 - total_optimal_weight
-    optimal_weights["Cash"] = [optimal_weights["Cash"], 0].max # Ensure non-negative
+    optimal_weights["Cash"] = [ optimal_weights["Cash"], 0 ].max # Ensure non-negative
 
     optimal_weights
   end
@@ -57,7 +57,7 @@ class AllocationOptimizationService
     all_categories.each do |category|
       current_percent = current_allocation[category] || 0
       optimal_percent = (optimal_weights[category] || 0) * 100
-      
+
       current_value = (current_percent / 100) * total_portfolio_value
       optimal_value = (optimal_percent / 100) * total_portfolio_value
       difference = optimal_value - current_value
@@ -80,13 +80,13 @@ class AllocationOptimizationService
 
   def all_portfolio_items
     items = []
-    
+
     # Add financial assets - get unique categories
-    category_names = user.assets.joins(:asset_category).distinct.pluck('asset_categories.name')
+    category_names = user.assets.joins(:asset_category).distinct.pluck("asset_categories.name")
     category_names.each do |category_name|
       category = AssetCategory.find_by(name: category_name)
       next unless category
-      
+
       items << {
         category: category.name,
         expected_return: category.preset_expected_return,
@@ -140,7 +140,7 @@ class AllocationOptimizationService
     if difference > 100 # Threshold for meaningful differences
       "Buy"
     elsif difference < -100
-      "Sell" 
+      "Sell"
     else
       "Hold"
     end
