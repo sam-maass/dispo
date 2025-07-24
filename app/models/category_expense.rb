@@ -13,4 +13,13 @@ class CategoryExpense < ApplicationRecord
   end
   
   scope :for_month, ->(month, year) { where(month: month, year: year) }
+
+  after_save :clear_user_financial_cache
+  after_destroy :clear_user_financial_cache
+
+  private
+
+  def clear_user_financial_cache
+    user.clear_financial_cache! if user.present?
+  end
 end
