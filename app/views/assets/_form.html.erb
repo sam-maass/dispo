@@ -43,6 +43,32 @@
       <%= form.number_field :current_value, step: 0.01, min: 0, 
           class: "mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500" %>
     </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div>
+        <%= form.label :expected_return, "Expected Annual Return (%)", class: "block text-sm font-medium text-gray-700" %>
+        <%= form.number_field :expected_return, step: 0.01, min: 0, 
+            value: asset.expected_return.present? ? (asset.expected_return * 100).round(2) : nil,
+            placeholder: "Will be auto-filled based on category",
+            class: "mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500" %>
+        <p class="mt-1 text-sm text-gray-500">Leave blank to use category default</p>
+      </div>
+
+      <div>
+        <%= form.label :volatility, "Volatility (%)", class: "block text-sm font-medium text-gray-700" %>
+        <%= form.number_field :volatility, step: 0.01, min: 0, 
+            value: asset.volatility.present? ? (asset.volatility * 100).round(2) : nil,
+            placeholder: "Will be auto-filled based on category",
+            class: "mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500" %>
+        <p class="mt-1 text-sm text-gray-500">Leave blank to use category default</p>
+      </div>
+    </div>
+
+    <div>
+      <%= form.label :description, "Description (Optional)", class: "block text-sm font-medium text-gray-700" %>
+      <%= form.text_area :description, rows: 3,
+          class: "mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500" %>
+    </div>
   </div>
 
   <div class="flex justify-end space-x-3">
