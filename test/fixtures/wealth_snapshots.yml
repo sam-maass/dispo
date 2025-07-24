@@ -1,0 +1,19 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  user: one
+  snapshot_date: 2025-07-24
+  calculation_type: MyString
+  projected_retirement_wealth: 9.99
+  fire_age: 1
+  fire_achieved: false
+  calculated_at: 2025-07-24 22:03:16
+
+two:
+  user: two
+  snapshot_date: 2025-07-24
+  calculation_type: MyString
+  projected_retirement_wealth: 9.99
+  fire_age: 1
+  fire_achieved: false
+  calculated_at: 2025-07-24 22:03:16
