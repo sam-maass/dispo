@@ -22,12 +22,12 @@ class CategoryExpensesController < ApplicationController
       )
 
       # Extract the amounts from the hash
-      committed_amount = amounts[:committed_amount] || amounts['committed_amount'] || 0
-      budgeted_amount = amounts[:budgeted_amount] || amounts['budgeted_amount'] || 0
-      
+      committed_amount = amounts[:committed_amount] || amounts["committed_amount"] || 0
+      budgeted_amount = amounts[:budgeted_amount] || amounts["budgeted_amount"] || 0
+
       category_expense.committed_amount = committed_amount
       category_expense.budgeted_amount = budgeted_amount
-      
+
       if category_expense.save
         success_count += 1
       else

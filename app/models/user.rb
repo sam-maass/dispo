@@ -187,18 +187,18 @@ class User < ApplicationRecord
   def simple_projected_retirement_wealth
     return 0 unless profile_complete_for_human_capital?
     return 0 if years_to_retirement <= 0
-    
+
     # Simple compound growth: FV = PV * (1 + r)^n + PMT * (((1 + r)^n - 1) / r)
     current_assets = total_assets
     annual_return = total_portfolio_expected_annual_return
     monthly_savings = disposable_income > 0 ? disposable_income : 0
     years = years_to_retirement
-    
+
     return current_assets if annual_return <= 0
-    
+
     # Future value of current assets
     fv_assets = current_assets * ((1 + annual_return) ** years)
-    
+
     # Future value of monthly savings (annuity)
     monthly_rate = annual_return / 12
     months = years * 12
@@ -207,7 +207,7 @@ class User < ApplicationRecord
     else
       monthly_savings * months
     end
-    
+
     fv_assets + fv_savings
   end
 
@@ -232,18 +232,18 @@ class User < ApplicationRecord
   # Simple FIRE calculation
   def simple_fire_age
     return "FIRE achieved" if simple_fire_achieved?
-    
+
     return "N/A" unless profile_complete_for_human_capital?
     return "N/A" if total_monthly_expenses <= 0
-    
+
     # Calculate years needed to reach 25x annual expenses
     fire_target = total_monthly_expenses * 12 * 25
     current_assets = total_assets
     monthly_savings = disposable_income > 0 ? disposable_income : 0
     annual_return = total_portfolio_expected_annual_return
-    
+
     return "N/A" if monthly_savings <= 0 && current_assets < fire_target
-    
+
     # Simple calculation: how many years to reach fire_target
     if annual_return > 0
       monthly_rate = annual_return / 12
@@ -265,7 +265,7 @@ class User < ApplicationRecord
   def simple_fire_achieved?
     return false unless profile_complete_for_human_capital?
     return false if total_monthly_expenses <= 0
-    
+
     fire_target = total_monthly_expenses * 12 * 25
     total_assets >= fire_target
   end

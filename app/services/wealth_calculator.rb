@@ -50,10 +50,10 @@ class WealthCalculator
     return [] if @user.years_to_retirement <= 0
 
     # Use actual portfolio return rate (weighted average of user's assets)
-    annual_return_rate = (@preloaded_data[:portfolio_annual_return] || @user.total_portfolio_expected_annual_return) > 0 ? 
+    annual_return_rate = (@preloaded_data[:portfolio_annual_return] || @user.total_portfolio_expected_annual_return) > 0 ?
                         (@preloaded_data[:portfolio_annual_return] || @user.total_portfolio_expected_annual_return) : 0.05
     monthly_return_rate = (1 + annual_return_rate)**(1.0/12) - 1
-    monthly_savings = (@preloaded_data[:disposable_income] || @user.disposable_income) > 0 ? 
+    monthly_savings = (@preloaded_data[:disposable_income] || @user.disposable_income) > 0 ?
                      (@preloaded_data[:disposable_income] || @user.disposable_income) : 0
     current_year = Date.current.year
 
@@ -160,7 +160,7 @@ class WealthCalculator
     return [] if assets.empty?
 
     total_asset_value = @preloaded_data[:total_assets] || @user.total_assets
-    monthly_savings = (@preloaded_data[:disposable_income] || @user.disposable_income) > 0 ? 
+    monthly_savings = (@preloaded_data[:disposable_income] || @user.disposable_income) > 0 ?
                      (@preloaded_data[:disposable_income] || @user.disposable_income) : 0
     current_year = Date.current.year
 

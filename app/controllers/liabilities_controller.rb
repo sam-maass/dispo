@@ -1,6 +1,6 @@
 class LiabilitiesController < ApplicationController
   before_action :authenticate_user!
-  before_action :set_liability, only: [:edit, :update, :destroy]
+  before_action :set_liability, only: [ :edit, :update, :destroy ]
 
   def index
     @liabilities = current_user.liabilities.includes(:liability_category).ordered_by_balance
@@ -18,7 +18,7 @@ class LiabilitiesController < ApplicationController
     @liability_categories = LiabilityCategory.available_for_user(current_user)
 
     if @liability.save
-      redirect_to liabilities_path, notice: 'Liability was successfully created.'
+      redirect_to liabilities_path, notice: "Liability was successfully created."
     else
       render :new, status: :unprocessable_entity
     end
@@ -30,9 +30,9 @@ class LiabilitiesController < ApplicationController
 
   def update
     @liability_categories = LiabilityCategory.available_for_user(current_user)
-    
+
     if @liability.update(liability_params)
-      redirect_to liabilities_path, notice: 'Liability was successfully updated.'
+      redirect_to liabilities_path, notice: "Liability was successfully updated."
     else
       render :edit, status: :unprocessable_entity
     end
@@ -40,7 +40,7 @@ class LiabilitiesController < ApplicationController
 
   def destroy
     @liability.destroy
-    redirect_to liabilities_path, notice: 'Liability was successfully deleted.'
+    redirect_to liabilities_path, notice: "Liability was successfully deleted."
   end
 
   private
