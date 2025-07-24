@@ -45,16 +45,26 @@
       </button>
     </div>
     
-    <div class="overflow-x-auto">
+    <div class="overflow-x-auto" data-controller="asset-tooltip" data-asset-tooltip-projections-value="<%= @wealth_projections_json %>" data-asset-tooltip-currency-value="<%= current_user.currency_symbol %>">
       <table class="w-full text-sm">
         <thead class="bg-blue-50">
           <tr>
             <th class="px-4 py-3 text-left font-medium text-blue-700">Year</th>
             <th class="px-4 py-3 text-left font-medium text-blue-700">Age</th>
-            <th class="px-4 py-3 text-right font-medium text-blue-700">Assets at Start</th>
+            <th class="px-4 py-3 text-right font-medium text-blue-700">
+              Assets at Start
+              <svg class="inline-block w-4 h-4 ml-1 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+              </svg>
+            </th>
             <th class="px-4 py-3 text-right font-medium text-blue-700">Investment Returns</th>
             <th class="px-4 py-3 text-right font-medium text-blue-700">Contributions</th>
-            <th class="px-4 py-3 text-right font-medium text-blue-700">Assets at End</th>
+            <th class="px-4 py-3 text-right font-medium text-blue-700">
+              Assets at End
+              <svg class="inline-block w-4 h-4 ml-1 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+              </svg>
+            </th>
           </tr>
         </thead>
         <tbody class="divide-y divide-gray-200">
@@ -65,7 +75,7 @@
               row_class = is_milestone ? 'milestone-row' : 'detail-row'
               row_class += ' hidden' unless is_milestone
             %>
-            <tr class="<%= row_class %> <%= 'bg-blue-25' if index % 2 == 0 %>">
+            <tr class="<%= row_class %> <%= 'bg-blue-25' if index % 2 == 0 %>" data-year="<%= projection[:calendar_year] %>">
               <td class="px-4 py-3 font-medium">
                 <div class="flex items-center gap-2">
                   <div>
@@ -82,10 +92,16 @@
                 </div>
               </td>
               <td class="px-4 py-3"><%= projection[:age] %></td>
-              <td class="px-4 py-3 text-right"><%= number_to_currency(projection[:starting_assets], unit: current_user.currency_symbol) %></td>
+              <td class="px-4 py-3 text-right cursor-help hover:bg-blue-50 transition-colors" 
+                  data-action="mouseenter->asset-tooltip#showStartAssets mouseleave->asset-tooltip#hideTooltip">
+                <%= number_to_currency(projection[:starting_assets], unit: current_user.currency_symbol) %>
+              </td>
               <td class="px-4 py-3 text-right text-green-600"><%= number_to_currency(projection[:portfolio_return_amount], unit: current_user.currency_symbol) %></td>
               <td class="px-4 py-3 text-right text-blue-600"><%= number_to_currency(projection[:savings_contributions], unit: current_user.currency_symbol) %></td>
-              <td class="px-4 py-3 text-right font-semibold"><%= number_to_currency(projection[:ending_assets], unit: current_user.currency_symbol) %></td>
+              <td class="px-4 py-3 text-right font-semibold cursor-help hover:bg-blue-50 transition-colors"
+                  data-action="mouseenter->asset-tooltip#showEndAssets mouseleave->asset-tooltip#hideTooltip">
+                <%= number_to_currency(projection[:ending_assets], unit: current_user.currency_symbol) %>
+              </td>
             </tr>
           <% end %>
         </tbody>
@@ -151,3 +167,14 @@ document.addEventListener('DOMContentLoaded', function() {
   });
 });
 </script>
+
+<style>
+  .asset-tooltip {
+    @apply fixed z-50 bg-white rounded-lg shadow-xl border border-gray-200 p-4 max-w-sm;
+    min-width: 280px;
+  }
+  
+  .asset-tooltip.hidden {
+    @apply invisible;
+  }
+</style>
