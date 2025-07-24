@@ -3,138 +3,130 @@
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## Project Overview
-Dispo is a private finance application that calculates disposable income, human capital, and optimal asset allocation. Built with Rails and Tailwind CSS.
+Dispo is a personal finance application for disposable income calculations, asset allocation optimization, and wealth development tracking. Built with Rails 8 and modern Hotwire architecture.
 
 ## Technology Stack
-- **Backend**: Ruby on Rails 8.0.2
-- **Frontend**: Tailwind CSS
-- **Database**: PostgreSQL (containerized via Docker Compose)
-- **Charts/Visualization**: Chart.js (via importmap)
-- **Version Management**: mise
+- **Backend**: Ruby on Rails 8.0.2 with Hotwire (Turbo + Stimulus)
+- **Ruby**: 3.3.4
+- **Database**: PostgreSQL 15 (containerized via Docker on port 5433)
+- **Frontend**: Tailwind CSS + importmap (no npm/yarn needed)
+- **Authentication**: Devise
+- **Background Jobs**: Solid Queue, Solid Cache, Solid Cable (Rails 8 defaults)
+- **Charts**: Chart.js via importmap
+- **Asset Pipeline**: Propshaft
+- **Testing**: Rails minitest (not RSpec)
 
 ## Common Commands
 
-### Development
+### Initial Setup
 ```bash
+# Complete project setup (installs dependencies, prepares DB)
+bin/setup
+
 # Start PostgreSQL container
 docker-compose up -d
+```
 
-# Start the Rails server with Tailwind CSS
+### Development
+```bash
+# Start development server (Rails + Tailwind watch via Foreman)
 bin/dev
 
-# Start Rails server only
+# Rails server only
 rails server
-# or
-rails s
-
-# Run database migrations
-rails db:migrate
-
-# Create new migration
-rails generate migration MigrationName
-
-# Run tests
-rails test
-# or for RSpec (if configured)
-rspec
 
 # Rails console
 rails console
-# or
-rails c
 
-# Generate controllers, models, etc.
-rails generate controller ControllerName
-rails generate model ModelName
-```
-
-### Asset Management
-```bash
-# Compile assets (if using asset pipeline)
-rails assets:precompile
-
-# If using Tailwind with Rails
-rails tailwindcss:watch
-rails tailwindcss:build
-
-# Install JavaScript dependencies
-yarn install
-# or
-npm install
-```
-
-### Database
-```bash
-# Create database (after starting PostgreSQL container)
-rails db:create
-
-# Setup database
-rails db:setup
-
-# Reset database
-rails db:reset
-
-# Seed database
+# Database operations
+rails db:prepare    # Preferred for setup/migrations
+rails db:migrate
 rails db:seed
 
-# Stop PostgreSQL container
-docker-compose down
+# Testing
+rails test          # Run all tests (uses minitest)
+rails test test/models/user_test.rb  # Single test file
+
+# Code quality
+rubocop             # RuboCop Rails Omakase linting
+brakeman            # Security analysis
+
+# Generators
+rails generate controller ControllerName
+rails generate model ModelName
+rails generate migration MigrationName
 ```
 
-## Project Structure (Standard Rails)
-- `app/models/` - Financial calculation models, user models
-- `app/controllers/` - Controllers for income, assets, allocation logic
-- `app/views/` - ERB templates with Tailwind styling
-- `app/helpers/` - View helpers for financial calculations
-- `app/javascript/` - Chart.js configurations and Stimulus controllers
-- `db/migrate/` - Database migrations
-- `config/routes.rb` - Application routes
-- `config/database.yml` - Database configuration (PostgreSQL on port 5433)
-- `docker-compose.yml` - PostgreSQL container configuration
-- `Gemfile` - Ruby dependencies
-- `config/importmap.rb` - JavaScript dependencies via importmap
-
-## Charting and Visualization
-**Recommended: Chart.js**
-- Lightweight and Rails-friendly
-- Great for financial charts (pie charts for asset allocation, line charts for income trends)
-- Works well with Stimulus (Rails' JavaScript framework)
-- Easy to style with Tailwind
-
-**Alternative Options:**
-- **ApexCharts**: More features, good for complex financial dashboards
-- **Highcharts**: Commercial but very powerful for financial data
-- **D3.js**: Maximum flexibility but steeper learning curve
-
-**Setup Chart.js with Rails:**
+### JavaScript & Assets
 ```bash
-# Add Chart.js via importmap (already configured)
-bin/importmap pin chart.js
+# Add JavaScript packages (via importmap)
+bin/importmap pin package-name
 
-# In your Stimulus controller
-import Chart from 'chart.js/auto'
+# Tailwind builds automatically with bin/dev
+# For manual Tailwind build:
+rails tailwindcss:build
 ```
+
+## Architecture & Key Components
+
+### Domain Models
+Core financial entities with business logic:
+- **User**: Devise authentication with financial profiles
+- **Asset/AssetCategory**: Investment holdings and categorization  
+- **IncomeSource**: Revenue streams and earning tracking
+- **Liability**: Debt and obligation management
+- **CategoryExpense**: Expense categorization and tracking
+
+### Service Layer
+Business logic encapsulation:
+- **WealthCalculator**: Centralized wealth computation service
+- **AllocationOptimizationService**: Portfolio optimization algorithms
+
+### Controllers
+Domain-focused rather than CRUD-focused:
+- **DashboardController**: Main financial overview
+- **WealthDevelopmentController**: Growth tracking and projections
+- **AssetsController**: Portfolio management
+- **AllocationController**: Asset allocation optimization
+
+### Frontend Architecture
+- **Hotwire**: Turbo Drive + Turbo Frames for SPA-like behavior
+- **Stimulus**: JavaScript controllers for interactive components
+- **Chart.js**: Financial data visualization (allocation pie charts, trend lines)
+- **Tailwind**: Utility-first styling with financial UI components
+
+### Database Configuration
+PostgreSQL 15 via Docker on **port 5433** (not default 5432):
+- Development: `dispo_development` 
+- Test: `dispo_test`
+- Multiple databases in production (primary, cache, queue, cable)
 
 ## Financial Domain Concepts
 - **Disposable Income**: Income after taxes and necessary expenses
-- **Human Capital**: Present value of future earnings
-- **Asset Allocation**: Distribution of investments across asset classes
+- **Asset Allocation**: Distribution of investments across asset classes  
+- **Wealth Development**: Growth tracking and portfolio optimization
+- **Human Capital**: Present value of future earnings (legacy concept)
 
-## Development Notes
-- Follow Rails conventions for MVC architecture
-- Use Tailwind utility classes for styling
-- Keep financial calculations in models or service objects
-- Use Chart.js for financial visualizations (asset allocation pie charts, income trend lines)
-- Ensure sensitive financial data is properly secured
-- Consider using Rails credentials for API keys (financial data providers)
-- PostgreSQL runs in Docker container on port 5433
-- Use `bin/dev` for development (includes Tailwind CSS compilation)
+## Development Patterns
 
-## Environment Setup
-- Ruby version managed with mise
-- PostgreSQL containerized with Docker Compose
-- Chart.js added via Rails importmap (no npm/yarn needed)
-- Tailwind CSS configured and ready
+### Rails 8 Conventions
+- **Service Objects**: Keep complex business logic in `app/services/`
+- **Hotwire First**: Use Turbo Frames/Streams before custom JavaScript
+- **Stimulus Controllers**: JavaScript organized as reusable controllers
+- **Solid** background jobs/cache (no Redis/Sidekiq needed)
 
-## Commit Guidelines
-- Use conventional commit message rules
+### Financial Data Security
+- Use Rails credentials for sensitive data
+- Never log financial calculations or user data
+- Secure financial APIs with proper authentication
+
+### Testing Strategy
+- **Minitest**: Not RSpec - use Rails testing conventions
+- **Fixtures**: YAML-based test data in `test/fixtures/`
+- **System Tests**: For end-to-end financial workflows
+- Run tests with `rails test` (parallel execution enabled)
+
+### Code Quality
+- **RuboCop Rails Omakase**: Run `rubocop` before commits
+- **Brakeman**: Security scanning with `brakeman`
+- **Conventional Commits**: Follow conventional commit format
